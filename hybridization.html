@@ -1,0 +1,943 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hybridization Lab</title><style>:root{--bg:#0a1128;--bg2:#0e1733;--card:#121c3a;--card2:#18244a;--line:#27345f;--txt:#e7ecf8;--mut:#a0acce;--acc:#5eead4;
+ --s:#facc15;--p:#38bdf8;--d:#c084fc;--h:#fb923c;--lp:#e2e8f0;--pi:#f472b6;--ok:#4ade80;--bad:#f87171;--r:14px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#16245a55,transparent),var(--bg);color:var(--txt);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4,h5{line-height:1.2;margin:0 0 .5em;font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(26px,4vw,38px)}h3{font-size:clamp(20px,2.6vw,26px);margin-top:1.4em}h4{font-size:17px}
+p{margin:.55em 0}a{color:#7dd3fc}
+sub,sup{line-height:0;font-size:.72em}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+.small{font-size:13.5px;color:var(--mut)}
+b{color:#fff}
+/* top bar */
+.topbar{position:fixed;inset:0 0 auto 0;height:56px;z-index:60;background:rgba(10,17,40,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px}
+.brand{font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}
+.brand i{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--s),var(--h),var(--d),var(--p),var(--s));display:inline-block}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav::-webkit-scrollbar{display:none}
+.nav a{padding:6px 10px;border-radius:8px;color:var(--mut);text-decoration:none;font-size:13.5px;white-space:nowrap;position:relative}
+.nav a:hover{color:#fff}.nav a.on{background:var(--card2);color:#fff}
+.nav a.vis::after{content:"";position:absolute;right:3px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.nav a.lab{color:#fde68a;font-weight:700}
+#prog{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,var(--s),var(--h),var(--d),var(--p))}
+/* layout */
+.sec{max-width:1200px;margin:0 auto;padding:78px 18px 20px}
+.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;padding-top:90px}
+.hero h1{font-size:clamp(34px,6vw,66px);margin:.1em 0 .25em}
+.hero h1 span{background:linear-gradient(90deg,var(--s),var(--h),var(--d),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:clamp(17px,2.2vw,21px);color:var(--mut);max-width:760px}
+.hero-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{background:var(--acc);color:#04201c;border:0;border-radius:10px;padding:10px 18px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:#fff;border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.1)}
+.eyebrow{color:var(--acc);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.lead{color:var(--mut);font-size:18px;max-width:820px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin:14px 0}
+.card.hl{border-color:#fbbf2466;background:linear-gradient(180deg,#1a2144,var(--card))}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--acc)}
+.callout{border-left:4px solid var(--acc);background:#0f2a3a;border-radius:0 12px 12px 0;padding:10px 16px;margin:14px 0}
+.callout.warn{border-color:#fbbf24;background:#2d2410}
+.callout.key{border-color:var(--d);background:#231a3d}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--line);margin-right:4px}
+.badge.s{color:var(--s)}.badge.p{color:var(--p)}.badge.d{color:var(--d)}.badge.h{color:var(--h)}.badge.pi{color:var(--pi)}.badge.g{color:#bae6fd}
+.c.s{color:var(--s)}.c.p{color:var(--p)}.c.d{color:var(--d)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;margin-right:5px}.sw.lg{width:16px;height:16px}
+.formula{font-size:clamp(19px,3vw,28px);text-align:center;background:var(--card2);border:1px dashed #5eead4aa;border-radius:12px;padding:14px;margin:14px 0;font-weight:700}
+table{border-collapse:collapse;width:100%}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left}
+.tbl th{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.tbl tbody tr{cursor:pointer;transition:background .15s}.tbl tbody tr:hover,.tbl tbody tr.on{background:var(--card2)}
+.tblwrap{overflow-x:auto}
+.kv th{width:42%;text-align:left;color:var(--mut);font-weight:500;padding:5px 8px 5px 0;font-size:14px;vertical-align:top}.kv td{padding:5px 0;font-size:14.5px}
+pre.lewis{background:#0b1230;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:15px/1.25 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;color:#dbe4ff;margin:8px 0}
+/* section headers */
+.sh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sh .no{font:800 15px ui-monospace,monospace;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:1px 9px}
+.sec-type{border-top:1px solid var(--line);margin-top:36px;padding-top:12px}
+.recipe{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700;margin:6px 0 12px}
+.recipe .pill{padding:4px 12px;border-radius:99px;border:1px solid}
+.pill.s{color:var(--s);border-color:#facc1566;background:#facc1514}.pill.p{color:var(--p);border-color:#38bdf866;background:#38bdf814}.pill.d{color:var(--d);border-color:#c084fc66;background:#c084fc14}.pill.h{color:var(--h);border-color:#fb923c88;background:#fb923c18}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.fact{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.fact small{color:var(--mut);display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em}.fact b{font-size:18px}
+details.ex{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0}
+details.ex summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.ex summary::-webkit-details-marker{display:none}
+details.ex summary::after{content:"＋";color:var(--acc)}details.ex[open] summary::after{content:"－"}
+details.ex .bd{padding:0 16px 14px}
+.res{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.res span{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:5px 11px;font-size:14px}
+/* viewers */
+.vw{position:relative;background:radial-gradient(circle at 50% 40%,#16224b,#0a1230 70%);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:260px}
+.vw canvas{width:100%;height:100%;display:block;touch-action:none}
+.vw-hint{position:absolute;left:10px;bottom:8px;font-size:11.5px;color:#8a98c0;pointer-events:none;animation:fade 1s 9s forwards;max-width:80%}
+@keyframes fade{to{opacity:0}}
+.vw-badge{position:absolute;left:10px;top:10px;background:#0b1230cc;border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:700;color:#fde68a;pointer-events:none}
+.vtools,.opts,.groups,.chips,.tp-ctl,.mv-chips,.tp-types,.mv-leg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+button{font:inherit}
+.vtools button,.opts button,.grp,.tp-ctl button,.mini,.stg{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:5px 11px;font-size:13.5px;cursor:pointer;transition:.15s}
+.vtools button:hover,.opts button:hover,.grp:hover,.tp-ctl button:hover,.mini:hover,.stg:hover{border-color:#6d82c8}
+.tg.on,.grp.on,.mini.on,.mode.on{background:#1f5f58;border-color:var(--acc);color:#fff}
+.opts .lbl{color:var(--mut);font-size:13px;margin-right:2px}
+.tp-ctl .main{background:var(--acc);color:#04201c;font-weight:700;border-color:transparent}
+.scrub,.sl input{accent-color:var(--acc);flex:1;min-width:120px}
+.sl{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center}.sl.wide{flex:1}
+.tg2{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.olab,.mv-grid,.tp-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px;align-items:start}
+.olab-r,.mv-r,.tp-r{min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:var(--card2);border:1px solid var(--line);border-radius:99px;cursor:pointer;font-size:13.5px;user-select:none}
+.chip.sel{border-color:#fff;background:#273a73}.chip.off{opacity:.5}.chip input{accent-color:var(--acc)}
+.grp small{display:block;font-size:10.5px;color:var(--mut);margin-top:-2px}
+.oinfo,.minfo,.msel,.tp-txt,.tp-eng{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:12px}
+.oi-h,.mi-h{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:17px;flex-wrap:wrap}.mi-h .mf{font-size:24px}
+.mi-h span{color:var(--mut);font-size:14px}
+.badges{margin:4px 0 8px}
+.note{font-size:14.5px}.nodes{font-size:14px}
+.legend{font-size:14px}
+.mv-leg{font-size:12.5px;color:var(--mut)}.mv-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.stages{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
+.stg{display:flex;gap:7px;align-items:center;white-space:nowrap;padding:6px 12px}
+.stg i{font-style:normal;width:21px;height:21px;border-radius:50%;background:#0b1230;display:grid;place-items:center;font-size:12px;font-weight:800}
+.stg.on{border-color:#fde68a;background:#3a3216;color:#fff}.stg.on i{background:#fbbf24;color:#2a1d00}.stg.done i{background:var(--acc);color:#04201c}
+.tp-txt h4{color:#fde68a}
+.eng-h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:700;margin-bottom:8px;font-size:14px}
+.atoms{display:flex;gap:4px}.mini{padding:2px 8px;font-size:12px}
+.eng-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ecol{border:1px solid var(--line);border-radius:10px;padding:6px 8px;opacity:.55;transition:.25s}.ecol.act{opacity:1;border-color:#fde68a;background:#1d2145}
+.ecol h5{font-size:11.5px;color:var(--mut);margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.brow{display:flex;align-items:center;gap:6px;margin:3px 0}.bl{font-size:11.5px;font-weight:700;width:30px}
+.bl.s{color:var(--s)}.bl.p{color:var(--p)}.bl.d{color:var(--d)}.bl.h{color:var(--h)}
+.bxs{display:flex}
+.bx{width:22px;height:24px;border:1.6px solid;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;margin-right:-1.6px;line-height:1;white-space:nowrap;letter-spacing:-3px;padding-right:3px}
+.bx.s{border-color:var(--s)}.bx.p{border-color:var(--p)}.bx.d{border-color:var(--d)}.bx.h{border-color:var(--h);background:#fb923c1a}
+.eng-note{margin:8px 0 0}
+.curve{width:100%;max-width:440px;background:#0b1230;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.bar{height:10px;background:#0b1230;border-radius:99px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%}
+.bad{color:var(--bad)}.good{color:var(--ok)}
+/* element builder */
+.eb{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:18px;align-items:start}
+.eb svg{width:100%;height:auto;background:radial-gradient(circle,#16224b,#0a1230);border-radius:12px;border:1px solid var(--line)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring{transform-origin:150px 150px;animation:spin linear infinite}
+.ladder{display:flex;flex-direction:column;gap:4px}
+.lrow{display:flex;align-items:center;gap:10px;padding:3px 8px;border-radius:8px;border:1px solid transparent}.lrow.val{background:#1a2a55;border-color:#5eead455}
+.lrow .nm{width:34px;font-weight:700}
+.cfg{font-size:22px;font-weight:700;letter-spacing:.02em;margin:6px 0}.cfg span{margin-right:8px;white-space:nowrap}
+.zbar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}.zbar button{min-width:34px;padding:3px 6px}
+/* mixer */
+.mixer{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.ctr{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.ctr button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:#fff;font-size:18px;cursor:pointer}
+.ctr output{min-width:20px;text-align:center;font-size:20px;font-weight:800}
+.dots{display:flex;gap:6px;flex-wrap:wrap;min-height:30px;margin:8px 0}.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#111}
+.dot.s{background:var(--s)}.dot.p{background:var(--p)}.dot.d{background:var(--d)}.dot.h{background:var(--h)}
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(260px,1fr) 1.6fr;gap:18px}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.res-grid .fact b{font-size:17px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+/* quiz */
+.quiz{max-width:860px;margin:0 auto}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.qbar{height:8px;background:#0b1230;border-radius:99px;overflow:hidden;flex:1;min-width:120px}.qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--s),var(--h),var(--d))}
+.qq{font-size:19px;font-weight:600;margin:6px 0 14px}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);border:1.5px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 14px;margin:8px 0;cursor:pointer;font-size:16px}
+.opt:hover:not([disabled]){border-color:#7aa2ff}.opt.ok{border-color:var(--ok);background:#12351f}.opt.no{border-color:var(--bad);background:#3a1717}.opt[disabled]{cursor:default}
+.fb{border-radius:12px;padding:12px 16px;margin-top:12px}.fb.ok{background:#12351f;border:1px solid #2a7a46}.fb.no{background:#3a1717;border:1px solid #8a3434}
+.fb ol{margin:6px 0 0 18px;padding:0}
+.lvl{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.score{font-size:64px;font-weight:800;text-align:center;margin:8px 0}
+.rbar{display:flex;align-items:center;gap:10px;margin:6px 0}.rbar span:first-child{width:170px;font-size:14px}.rbar .bar{flex:1}
+.rev{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rev button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);cursor:pointer;color:#fff;background:var(--card2)}.rev .ok{background:#1b5e35}.rev .no{background:#7a2a2a}
+footer{max-width:1200px;margin:60px auto 40px;padding:20px 18px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button{padding:9px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:#fff;cursor:pointer;font-weight:700}.tabs button.on{background:#3a3216;border-color:#fbbf24}
+.tabpane[hidden]{display:none}
+.pi-table td,.pi-table th{padding:8px 10px}
+@media(max-width:900px){
+ .hero-grid,.olab,.mv-grid,.tp-grid,.eb,.calc,.grid2{grid-template-columns:1fr}
+ .grid3,.grid4{grid-template-columns:1fr 1fr}
+ .sec{padding-top:70px}.brand span{display:none}
+}
+@media(max-width:560px){.grid3,.grid4{grid-template-columns:1fr}.eng-cols{grid-template-columns:1fr}.res-grid{grid-template-columns:1fr}.rbar span:first-child{width:110px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style></head><body><header class="topbar"><a class="brand" href="#basics"><i></i><span>Hybridization Lab</span></a><nav class="nav"></nav></header><script>/* ===================================================================
+   Tiny software-3D engine on <canvas>  (no libraries, works offline)
+   - trackball rotation (free in all directions), zoom, pan, pinch
+   - lobe meshes from angular wavefunctions, cylinders, spheres, lines
+   - painter's-algorithm depth sorting, picking, animated camera
+=================================================================== */
+const PI=Math.PI,TAU=PI*2,SQ3=Math.sqrt(3),SQ5=Math.sqrt(5),SQ15=Math.sqrt(15);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+const vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const vmul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const vlen=a=>Math.hypot(a[0],a[1],a[2]);
+const vnorm=a=>{const l=vlen(a)||1;return [a[0]/l,a[1]/l,a[2]/l]};
+const vlerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const angDeg=(a,b)=>Math.acos(clamp(vdot(vnorm(a),vnorm(b)),-1,1))*180/PI;
+const mmul=(A,B)=>{const R=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)R[i*3+j]=A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j];return R};
+const mtv=(M,v)=>[M[0]*v[0]+M[1]*v[1]+M[2]*v[2],M[3]*v[0]+M[4]*v[1]+M[5]*v[2],M[6]*v[0]+M[7]*v[1]+M[8]*v[2]];
+const Rx=a=>{const c=Math.cos(a),s=Math.sin(a);return [1,0,0,0,c,-s,0,s,c]};
+const Ry=a=>{const c=Math.cos(a),s=Math.sin(a);return [c,0,s,0,1,0,-s,0,c]};
+function orthonorm(M){const r0=vnorm([M[0],M[1],M[2]]);let r1=[M[3],M[4],M[5]];r1=vnorm(vsub(r1,vmul(r0,vdot(r0,r1))));const r2=vcross(r0,r1);return [...r0,...r1,...r2]}
+/* view matrix rows = (screen-right, screen-up, toward-viewer) */
+function viewMat(yaw,pitch){const y=yaw*PI/180,p=pitch*PI/180;
+  const c=[Math.cos(p)*Math.cos(y),Math.cos(p)*Math.sin(y),Math.sin(p)];
+  const r=vnorm(vcross([-c[0],-c[1],-c[2]],[0,0,1]));const u=vcross(c,r);
+  return [...r,...u,...c]}
+function m2q(M){const t=M[0]+M[4]+M[8];let w,x,y,z,s;
+  if(t>0){s=Math.sqrt(t+1)*2;w=s/4;x=(M[7]-M[5])/s;y=(M[2]-M[6])/s;z=(M[3]-M[1])/s}
+  else if(M[0]>M[4]&&M[0]>M[8]){s=Math.sqrt(1+M[0]-M[4]-M[8])*2;w=(M[7]-M[5])/s;x=s/4;y=(M[1]+M[3])/s;z=(M[2]+M[6])/s}
+  else if(M[4]>M[8]){s=Math.sqrt(1+M[4]-M[0]-M[8])*2;w=(M[2]-M[6])/s;x=(M[1]+M[3])/s;y=s/4;z=(M[5]+M[7])/s}
+  else{s=Math.sqrt(1+M[8]-M[0]-M[4])*2;w=(M[3]-M[1])/s;x=(M[2]+M[6])/s;y=(M[5]+M[7])/s;z=s/4}
+  return [w,x,y,z]}
+function q2m(q){const [w,x,y,z]=q;return [1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]}
+function slerpM(A,B,t){let a=m2q(A),b=m2q(B);let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(v=>-v);d=-d}
+  let r;if(d>0.9995){r=a.map((v,i)=>v+(b[i]-v)*t)}else{const th=Math.acos(d),s=Math.sin(th),wa=Math.sin((1-t)*th)/s,wb=Math.sin(t*th)/s;r=a.map((v,i)=>v*wa+b[i]*wb)}
+  const l=Math.hypot(...r);return q2m(r.map(v=>v/l))}
+/* rotation taking +z onto unit vector v */
+function alignZ(v){v=vnorm(v);if(v[2]>0.99999)return [1,0,0,0,1,0,0,0,1];if(v[2]<-0.99999)return [1,0,0,0,-1,0,0,0,-1];
+  const ax=vnorm(vcross([0,0,1],v)),c=v[2],s=Math.sqrt(1-c*c),t=1-c,[x,y,z]=ax;
+  return [t*x*x+c,t*x*y-s*z,t*x*z+s*y, t*x*y+s*z,t*y*y+c,t*y*z-s*x, t*x*z-s*y,t*y*z+s*x,t*z*z+c]}
+const hex2rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mixRGB=(c,t,to=[255,255,255])=>c.map((v,i)=>Math.round(v+(to[i]-v)*t));
+
+/* ---------- mesh builders ---------- */
+/* surface r(θ,φ)=|f|^k  (boundary surface of an angular function), coloured by sign of f */
+function lobeMesh(fn,{k=1.6,nt=24,np=40}={}){
+  const nv=(nt+1)*(np+1),v=new Float32Array(nv*3),fv=new Float32Array(nv);let mx=1e-9;
+  for(let i=0;i<=nt;i++){const th=PI*i/nt,st=Math.sin(th),ct=Math.cos(th);
+    for(let j=0;j<=np;j++){const ph=TAU*j/np,u=st*Math.cos(ph),w=st*Math.sin(ph),f=fn(u,w,ct),r=Math.pow(Math.abs(f),k),id=i*(np+1)+j;
+      v[id*3]=u*r;v[id*3+1]=w*r;v[id*3+2]=ct*r;fv[id]=f;if(r>mx)mx=r}}
+  for(let i=0;i<v.length;i++)v[i]/=mx;
+  const f=[],sg=[];
+  for(let i=0;i<nt;i++)for(let j=0;j<np;j++){const a=i*(np+1)+j,b=a+1,c=a+np+1,d=c+1;
+    const s1=(fv[a]+fv[c]+fv[b])>=0?1:0,s2=(fv[b]+fv[c]+fv[d])>=0?1:0;
+    if(i>0||true){f.push(a,c,b);sg.push(s1)}f.push(b,c,d);sg.push(s2)}
+  return {nv,v,nf:sg.length,f:Uint32Array.from(f),sg:Uint8Array.from(sg)}}
+function cylMesh(a,b,r,seg=12){
+  const ax=vsub(b,a),L=vlen(ax);if(L<1e-6)return null;const d=vnorm(ax);
+  let e1=vcross(d,[0,0,1]);if(vlen(e1)<0.1)e1=vcross(d,[0,1,0]);e1=vnorm(e1);const e2=vcross(d,e1);
+  const v=new Float32Array((seg+1)*2*3),f=[],sg=[];
+  for(let j=0;j<=seg;j++){const t=TAU*j/seg,o=vadd(vmul(e1,Math.cos(t)*r),vmul(e2,Math.sin(t)*r));
+    const p0=vadd(a,o),p1=vadd(b,o);v.set(p0,j*6);v.set(p1,j*6+3)}
+  for(let j=0;j<seg;j++){const a0=j*2,a1=a0+1,b0=a0+2,b1=a0+3;f.push(a0,b0,a1,a1,b0,b1);sg.push(1,1)}
+  return {nv:(seg+1)*2,v,nf:sg.length,f:Uint32Array.from(f),sg:Uint8Array.from(sg)}}
+function ellipsoidMesh(rx,ry,rz,nt=14,np=22){
+  const m=lobeMesh(()=>1,{k:1,nt,np});for(let i=0;i<m.nv;i++){m.v[i*3]*=rx;m.v[i*3+1]*=ry;m.v[i*3+2]*=rz}return m}
+
+/* ---------- viewer ---------- */
+const viewers=[];let _last=0;
+const SHADE_N=16,LIGHT=vnorm([-0.35,0.55,0.8]);
+class Viewer{
+  constructor(canvas,o={}){
+    this.cv=canvas;this.ctx=canvas.getContext('2d');this.o=o;
+    this.yaw0=o.yaw??35;this.pitch0=o.pitch??22;
+    this.M=viewMat(this.yaw0,this.pitch0);this.zoom=1;this.frame=o.frame||2.8;this.px=0;this.py=0;
+    this.inst=[];this.axes=o.axes??true;this.axesLen=o.axesLen||2.4;this.auto=!!o.auto;this.autoSpeed=o.autoSpeed||0.35;
+    this.selected=null;this.hover=null;this.onPick=null;this.onFrame=null;this.dirty=true;this.visible=false;this.live=false;
+    this.tw=null;this.ptrs=new Map();this.moved=0;this.mode='rot';this._pool=[];this._n=0;this.L=[];this.T=[];this.W=300;this.H=300;
+    this.mx=-1;this.my=-1;this.dragging=false;this.hint=true;
+    this._bind();viewers.push(this);
+    new ResizeObserver(()=>this.resize()).observe(canvas.parentElement||canvas);
+    new IntersectionObserver(es=>{this.visible=es[0].isIntersecting;if(this.visible)this.dirty=true},{rootMargin:'120px'}).observe(canvas);
+    this.resize();
+  }
+  resize(){const r=this.cv.getBoundingClientRect();if(r.width<2)return;const d=Math.min(window.devicePixelRatio||1,2);
+    this.W=r.width;this.H=r.height;this.dpr=d;this.cv.width=Math.round(r.width*d);this.cv.height=Math.round(r.height*d);this.dirty=true}
+  invalidate(){this.dirty=true}
+  setInstances(a){this.inst=a;this.dirty=true}
+  /* camera */
+  viewTo(yaw,pitch,ms=700){this.tweenTo(viewMat(yaw,pitch),1,0,0,ms)}
+  tweenTo(M,zoom,px,py,ms=700){this.tw={f:this.M,t:M,z0:this.zoom,z1:zoom,x0:this.px,x1:px,y0:this.py,y1:py,k:0,ms}}
+  reset(){this.viewTo(this.yaw0,this.pitch0)}
+  _bind(){
+    const cv=this.cv;
+    cv.addEventListener('contextmenu',e=>e.preventDefault());
+    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);this.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      this.moved=0;this.tw=null;this.dragging=true;this.mode=(e.button===2||e.shiftKey||e.ctrlKey||e.button===1)?'pan':'rot';cv.style.cursor=this.mode==='pan'?'move':'grabbing';this.hint=false;
+      if(this.ptrs.size===2){const [a,b]=[...this.ptrs.values()];this._pd=Math.hypot(a.x-b.x,a.y-b.y);this._pm=[(a.x+b.x)/2,(a.y+b.y)/2]}});
+    cv.addEventListener('pointermove',e=>{
+      const r=cv.getBoundingClientRect();this.mx=e.clientX-r.left;this.my=e.clientY-r.top;
+      const p=this.ptrs.get(e.pointerId);
+      if(!p){this.dirty=true;return}
+      const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;this.moved+=Math.abs(dx)+Math.abs(dy);
+      if(this.ptrs.size===2){const [a,b]=[...this.ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),m=[(a.x+b.x)/2,(a.y+b.y)/2];
+        this.zoom=clamp(this.zoom*d/this._pd,0.25,6);this.px+=m[0]-this._pm[0];this.py+=m[1]-this._pm[1];this._pd=d;this._pm=m;this.moved+=10}
+      else if(this.mode==='pan'){this.px+=dx;this.py+=dy}
+      else{const k=0.0085;this.M=orthonorm(mmul(mmul(Ry(dx*k),Rx(dy*k)),this.M))}
+      this.dirty=true});
+    const up=e=>{if(!this.ptrs.has(e.pointerId))return;this.ptrs.delete(e.pointerId);
+      if(this.ptrs.size===0){this.dragging=false;cv.style.cursor='grab';
+        if(this.moved<5&&e.type==='pointerup'){const r=cv.getBoundingClientRect();const id=this.pick(e.clientX-r.left,e.clientY-r.top);this.onPick&&this.onPick(id,e)}}};
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    cv.addEventListener('pointerleave',()=>{this.mx=-1;if(this.hover!=null){this.hover=null;this.dirty=true}});
+    cv.addEventListener('wheel',e=>{e.preventDefault();this.zoom=clamp(this.zoom*Math.exp(-e.deltaY*0.0014),0.25,6);this.hint=false;this.dirty=true},{passive:false});
+    cv.addEventListener('dblclick',()=>this.reset());
+    cv.style.cursor='grab';
+  }
+  step(dt){
+    if(this.tw){const t=this.tw;t.k+=dt*1000/t.ms;const e=ease(t.k);this.M=slerpM(t.f,t.t,e);this.zoom=t.z0+(t.z1-t.z0)*e;this.px=t.x0+(t.x1-t.x0)*e;this.py=t.y0+(t.y1-t.y0)*e;if(t.k>=1)this.tw=null;this.dirty=true}
+    else if(this.auto&&!this.dragging){this.M=orthonorm(mmul(Ry(dt*this.autoSpeed),this.M));this.dirty=true}
+    if(this.onFrame)this.onFrame(dt);
+    if(this.live)this.dirty=true;
+  }
+  /* ----- drawing ----- */
+  _it(){return this._pool[this._n]||(this._pool[this._n]={})}
+  _tbl(it){
+    const hl=(it.hl||0)+(this.hover!=null&&this.hover===it.id?0.6:0)+(this.selected!=null&&this.selected===it.id?0.5:0);
+    const key=it.rgb.join()+'|'+it.rgbn.join()+'|'+(it.alpha??1).toFixed(2)+'|'+hl.toFixed(2);
+    if(it._tk===key)return it._tt;
+    const a=Math.max(0,Math.min(1,it.alpha??1)),tt=[[],[]];
+    for(let s=0;s<2;s++){const b=s?it.rgb:it.rgbn;
+      for(let l=0;l<SHADE_N;l++){const f=(0.38+0.62*l/(SHADE_N-1))*(1+0.35*hl);
+        const lift=hl*40+Math.pow(l/(SHADE_N-1),5)*50;
+        tt[s].push(`rgba(${Math.min(255,b[0]*f+lift)|0},${Math.min(255,b[1]*f+lift)|0},${Math.min(255,b[2]*f+lift)|0},${a})`)}}
+    it._tk=key;it._tt=tt;return tt}
+  render(){
+    const ctx=this.ctx,W=this.W,H=this.H;ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.clearRect(0,0,W,H);
+    const u=Math.min(W,H)/(2*this.frame)*this.zoom,D0=16,FOC=D0*u,cx=W/2+this.px,cy=H/2+this.py,M=this.M;
+    this._n=0;const L=this.L=[];this.T=[];const T=this.T;
+    const P=p=>{const x=M[0]*p[0]+M[1]*p[1]+M[2]*p[2],y=M[3]*p[0]+M[4]*p[1]+M[5]*p[2],z=M[6]*p[0]+M[7]*p[1]+M[8]*p[2],d=D0-z,s=FOC/d;return [cx+x*s,cy-y*s,d,s]};
+    const insts=this.axes?this.inst.concat(this._axesInst()):this.inst;
+    for(const it of insts){
+      if(it.hidden||(it.alpha!=null&&it.alpha<=0.004&&it.type!=='text'))continue;
+      switch(it.type){
+        case 'mesh':{
+          const m=it.mesh,n=m.nv;if(!m.X||m.X.length<n){for(const k of ['X','Y','Z','VX','VY','VZ'])m[k]=new Float32Array(n)}
+          const {X,Y,Z,VX,VY,VZ}=m,pos=it.pos||[0,0,0],s=it.s??1,R=it.rot,v=m.v;
+          for(let i=0;i<n;i++){let x=v[i*3],y=v[i*3+1],z=v[i*3+2];
+            if(R){const a=R[0]*x+R[1]*y+R[2]*z,b=R[3]*x+R[4]*y+R[5]*z,c=R[6]*x+R[7]*y+R[8]*z;x=a;y=b;z=c}
+            x=pos[0]+x*s;y=pos[1]+y*s;z=pos[2]+z*s;
+            const vx=M[0]*x+M[1]*y+M[2]*z,vy=M[3]*x+M[4]*y+M[5]*z,vz=M[6]*x+M[7]*y+M[8]*z,d=D0-vz,sc=FOC/d;
+            VX[i]=vx;VY[i]=vy;VZ[i]=vz;X[i]=cx+vx*sc;Y[i]=cy-vy*sc;Z[i]=d}
+          const tt=this._tbl(it),f=m.f,sg=m.sg,wire=it.wire;
+          for(let q=0;q<m.nf;q++){const a=f[q*3],b=f[q*3+1],c=f[q*3+2];
+            const ar=(X[b]-X[a])*(Y[c]-Y[a])-(X[c]-X[a])*(Y[b]-Y[a]);if(ar<0.15&&ar>-0.15)continue;
+            const e1x=VX[b]-VX[a],e1y=VY[b]-VY[a],e1z=VZ[b]-VZ[a],e2x=VX[c]-VX[a],e2y=VY[c]-VY[a],e2z=VZ[c]-VZ[a];
+            let nx=e1y*e2z-e1z*e2y,ny=e1z*e2x-e1x*e2z,nz=e1x*e2y-e1y*e2x;const nl=Math.hypot(nx,ny,nz)||1;
+            const df=Math.abs(nx*LIGHT[0]+ny*LIGHT[1]+nz*LIGHT[2])/nl,lv=Math.min(SHADE_N-1,Math.round(df*(SHADE_N-1)));
+            const o=this._it();this._n++;o.k=0;o.z=(Z[a]+Z[b]+Z[c])/3;o.x1=X[a];o.y1=Y[a];o.x2=X[b];o.y2=Y[b];o.x3=X[c];o.y3=Y[c];
+            o.fs=tt[sg[q]][lv];o.wire=wire;o.id=it.id;L.push(o)}
+          break}
+        case 'atom':{const p=P(it.pos),o=this._it();this._n++;o.k=1;o.z=p[2];o.x=p[0];o.y=p[1];o.r=it.r*p[3];o.rgb=it.rgb;o.a=it.alpha??1;o.id=it.id;o.ring=it.ring;o.hl=(it.hl||0)+(this.hover===it.id?0.5:0)+(this.selected===it.id?0.5:0);L.push(o);break}
+        case 'line':{const a=P(it.a),b=P(it.b),o=this._it();this._n++;o.k=2;o.z=(a[2]+b[2])/2-0.01;o.x1=a[0];o.y1=a[1];o.x2=b[0];o.y2=b[1];o.col=it.color||'#8fa0c8';o.w=it.w||1.2;o.dash=it.dash;o.a=it.alpha??1;o.head=it.head;L.push(o);break}
+        case 'poly':{const ps=it.pts.map(P),tt=this._tbl(it);for(let i=1;i<ps.length-1;i++){const o=this._it();this._n++;o.k=0;o.z=(ps[0][2]+ps[i][2]+ps[i+1][2])/3;o.x1=ps[0][0];o.y1=ps[0][1];o.x2=ps[i][0];o.y2=ps[i][1];o.x3=ps[i+1][0];o.y3=ps[i+1][1];o.fs=tt[1][10];o.id=it.id;o.flat=true;L.push(o)}break}
+        case 'text':{const p=P(it.pos);
+          if(it.sorted){const o=this._it();this._n++;o.k=3;o.z=p[2]-(it.zb||0);o.t={x:p[0]+(it.dx||0),y:p[1]+(it.dy||0),text:it.text,color:it.color||'#e6ebf7',size:it.size||12,bg:it.bg,bold:it.bold,a:it.alpha??1};L.push(o);break}
+          T.push({x:p[0]+(it.dx||0),y:p[1]+(it.dy||0),text:it.text,color:it.color||'#e6ebf7',size:it.size||12,bg:it.bg,bold:it.bold,a:it.alpha??1});break}
+      }
+    }
+    L.sort((a,b)=>b.z-a.z);
+    for(const o of L){
+      if(o.k===0){ctx.beginPath();ctx.moveTo(o.x1,o.y1);ctx.lineTo(o.x2,o.y2);ctx.lineTo(o.x3,o.y3);ctx.closePath();
+        if(o.wire){ctx.strokeStyle=o.fs;ctx.lineWidth=0.8;ctx.stroke()}
+        else{ctx.fillStyle=o.fs;ctx.fill();if(!o.flat){ctx.strokeStyle=o.fs;ctx.lineWidth=0.7;ctx.stroke()}}}
+      else if(o.k===1){const r=Math.max(1,o.r),c=o.rgb,hl=o.hl||0;ctx.globalAlpha=o.a;
+        const g=ctx.createRadialGradient(o.x-r*.35,o.y-r*.4,r*.08,o.x,o.y,r);
+        g.addColorStop(0,`rgb(${mixRGB(c,0.6).join()})`);g.addColorStop(0.55,`rgb(${c.join()})`);g.addColorStop(1,`rgb(${mixRGB(c,0.5,[0,0,10]).join()})`);
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,r,0,TAU);ctx.fill();
+        if(o.ring||hl){ctx.strokeStyle=hl?'#fff':'rgba(255,255,255,.55)';ctx.lineWidth=hl?2.2:1.4;ctx.stroke()}ctx.globalAlpha=1}
+      else if(o.k===3){this._txt(ctx,o.t)}
+      else{ctx.globalAlpha=o.a;ctx.strokeStyle=o.col;ctx.lineWidth=o.w;ctx.setLineDash(o.dash||[]);ctx.beginPath();ctx.moveTo(o.x1,o.y1);ctx.lineTo(o.x2,o.y2);
+        if(o.head){const a=Math.atan2(o.y2-o.y1,o.x2-o.x1),h=9;ctx.moveTo(o.x2,o.y2);ctx.lineTo(o.x2-h*Math.cos(a-.4),o.y2-h*Math.sin(a-.4));ctx.moveTo(o.x2,o.y2);ctx.lineTo(o.x2-h*Math.cos(a+.4),o.y2-h*Math.sin(a+.4))}
+        ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
+    }
+    for(const t of T)this._txt(ctx,t);
+    ctx.globalAlpha=1;
+    if(this.mx>=0&&!this.dragging){const id=this.pick(this.mx,this.my);if(id!==this.hover){this.hover=id;this.dirty=true;this.cv.style.cursor=id!=null?'pointer':'grab';this.onHover&&this.onHover(id)}}
+  }
+  _txt(ctx,t){ctx.globalAlpha=t.a;ctx.font=`${t.bold?'700 ':'600 '}${t.size}px system-ui,Segoe UI,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    if(t.bg){const w=ctx.measureText(t.text).width+10,h=t.size+7;ctx.fillStyle=t.bg;ctx.beginPath();ctx.roundRect?ctx.roundRect(t.x-w/2,t.y-h/2,w,h,6):ctx.rect(t.x-w/2,t.y-h/2,w,h);ctx.fill()}
+    ctx.fillStyle=t.color;ctx.fillText(t.text,t.x,t.y);ctx.globalAlpha=1}
+  _axesInst(){const L=this.axesLen,c={x:'#f87171',y:'#4ade80',z:'#60a5fa'};
+    if(this._ax&&this._axL===L)return this._ax;this._axL=L;const o=[];
+    [['x',[1,0,0]],['y',[0,1,0]],['z',[0,0,1]]].forEach(([n,d])=>{o.push({type:'line',a:vmul(d,-L*0.55),b:vmul(d,L),color:'rgba(150,165,205,.55)',w:1.1,head:true,alpha:.8});
+      o.push({type:'text',pos:vmul(d,L*1.1),text:n,color:c[n],size:13,bold:true})});
+    return this._ax=o}
+  pick(x,y){const L=this.L;for(let i=L.length-1;i>=0;i--){const o=L[i];if(o.id==null)continue;
+      if(o.k===1){if((x-o.x)**2+(y-o.y)**2<=o.r*o.r)return o.id}
+      else if(o.k===0&&!o.wire){const d=(o.y2-o.y3)*(o.x1-o.x3)+(o.x3-o.x2)*(o.y1-o.y3);if(Math.abs(d)<1e-6)continue;
+        const a=((o.y2-o.y3)*(x-o.x3)+(o.x3-o.x2)*(y-o.y3))/d,b=((o.y3-o.y1)*(x-o.x3)+(o.x1-o.x3)*(y-o.y3))/d,c=1-a-b;
+        if(a>=-0.02&&b>=-0.02&&c>=-0.02)return o.id}}
+    return null}
+}
+function loop(ts){const dt=Math.min(0.06,(ts-_last)/1000||0.016);_last=ts;
+  for(const v of viewers){if(!v.visible)continue;v.step(dt);if(v.dirty){v.dirty=false;v.render()}}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ---------- instance helpers ---------- */
+function meshInst(mesh,{pos=[0,0,0],s=1,color='#fff',alpha=0.8,id=null,phase=true,rot=null,wire=false,hl=0,solid=false}={}){
+  const rgb=hex2rgb(color);return {type:'mesh',mesh,pos,s,rgb,rgbn:phase?mixRGB(rgb,0.55):rgb,alpha,id,rot,wire,hl}}
+function atomInst(pos,r,color,{id=null,alpha=1,ring=false}={}){return {type:'atom',pos,r,rgb:hex2rgb(color),alpha,id,ring}}
+function lineInst(a,b,o={}){return {type:'line',a,b,...o}}
+function textInst(pos,text,o={}){return {type:'text',pos,text,...o}}
+function polyInst(pts,color,alpha=0.2,id=null){const rgb=hex2rgb(color);return {type:'poly',pts,rgb,rgbn:rgb,alpha,id}}
+</script><script>/* ===================================================================
+   Chemistry data: orbitals, hybrid sets, molecules
+=================================================================== */
+const COL={s:'#facc15',px:'#38bdf8',py:'#818cf8',pz:'#22d3ee',dz2:'#c084fc',dx2y2:'#e879f9',dxy:'#a78bfa',dxz:'#f0abfc',dyz:'#8b5cf6',
+  lp:'#e2e8f0',pi:'#f472b6',gold:'#fbbf24',
+  hyb:['#fb923c','#f87171','#fdba74','#ef4444','#f97316','#fca5a5']};
+const sub=(s)=>s; // html already
+
+/* ---- atomic orbitals: angular parts, normalised so that the mean of f² over the sphere = 1 ---- */
+const ORB={
+ s:{id:'s',name:'s orbital',lab:'s',cls:'s',color:COL.s,fn:()=>1,sc:1.25,anchor:[0,0,1.45],
+   shape:'A perfect <b>sphere</b> centred on the nucleus. The angular part is the same in every direction, so there is <b>no angular node</b> and nothing to rotate.',
+   orient:'No orientation: it looks identical from every direction. (2s and 3s have spherical <i>radial</i> nodes inside, not shown here.)',nodes:'ℓ = 0 → 0 angular nodes',nodal:null},
+ px:{id:'px',name:'pₓ orbital',lab:'px',cls:'p',color:COL.px,fn:(u,v,w)=>SQ3*u,sc:1.9,anchor:[2.15,0,0],
+   shape:'Two lobes (a <b>dumbbell</b>) with opposite phase (+ / −) and a <b>nodal plane</b> through the nucleus where the electron is never found.',
+   orient:'Points along the <b>x-axis</b>. Nodal plane = the yz-plane (x = 0).',nodes:'ℓ = 1 → 1 angular node (a plane)',nodal:{planes:[[1,0,0]]}},
+ py:{id:'py',name:'pᵧ orbital',lab:'py',cls:'p',color:COL.py,fn:(u,v,w)=>SQ3*v,sc:1.9,anchor:[0,2.15,0],
+   shape:'Same dumbbell shape as pₓ, just rotated: two lobes of opposite phase with a nodal plane between them.',
+   orient:'Points along the <b>y-axis</b>, perpendicular (90°) to pₓ and p_z. Nodal plane = the xz-plane (y = 0).',nodes:'ℓ = 1 → 1 angular node (a plane)',nodal:{planes:[[0,1,0]]}},
+ pz:{id:'pz',name:'p_z orbital',lab:'pz',cls:'p',color:COL.pz,fn:(u,v,w)=>SQ3*w,sc:1.9,anchor:[0,0,2.15],
+   shape:'Dumbbell along the vertical axis. The three p orbitals are <b>equal in energy</b> (degenerate) and mutually perpendicular.',
+   orient:'Points along the <b>z-axis</b>. Nodal plane = the xy-plane (z = 0).',nodes:'ℓ = 1 → 1 angular node (a plane)',nodal:{planes:[[0,0,1]]}},
+ dz2:{id:'dz2',name:'d(z²) orbital',lab:'dz²',cls:'d',color:COL.dz2,fn:(u,v,w)=>SQ5/2*(3*w*w-1),sc:1.9,anchor:[0,0,2.2],
+   shape:'Two big lobes along z plus a <b>doughnut-shaped ring</b> in the xy-plane. The ring has the opposite phase to the lobes.',
+   orient:'Main lobes lie <b>on the z-axis</b>; the ring lies in the xy-plane. Nodes are two <b>cones</b> (at 54.7° from z), not planes.',nodes:'ℓ = 2 → 2 angular nodes (two cones)',nodal:{cone:true}},
+ dx2y2:{id:'dx2y2',name:'d(x²−y²) orbital',lab:'dx²−y²',cls:'d',color:COL.dx2y2,fn:(u,v,w)=>SQ15/2*(u*u-v*v),sc:1.9,anchor:[2.1,0,0],
+   shape:'Four lobes in a clover shape, with alternating phase (+ − + −).',
+   orient:'Lobes point <b>along the x and y axes</b> (in the xy-plane). Nodal planes are the two diagonals x = y and x = −y.',nodes:'ℓ = 2 → 2 angular nodes (two planes)',nodal:{planes:[[1,1,0],[1,-1,0]]}},
+ dxy:{id:'dxy',name:'d(xy) orbital',lab:'dxy',cls:'d',color:COL.dxy,fn:(u,v,w)=>SQ15*u*v,sc:1.9,anchor:[1.5,1.5,0],
+   shape:'Four lobes in a clover shape, alternating phase. Identical to d(x²−y²) but rotated 45°.',
+   orient:'Lobes lie in the xy-plane <b>between</b> the x and y axes (pointing diagonally). Nodal planes: xz and yz.',nodes:'ℓ = 2 → 2 angular nodes (two planes)',nodal:{planes:[[1,0,0],[0,1,0]]}},
+ dxz:{id:'dxz',name:'d(xz) orbital',lab:'dxz',cls:'d',color:COL.dxz,fn:(u,v,w)=>SQ15*u*w,sc:1.9,anchor:[1.5,0,1.5],
+   shape:'Four-lobed clover lying in the xz-plane, alternating phase.',
+   orient:'Lobes lie in the xz-plane <b>between</b> the x and z axes. Nodal planes: xy and yz.',nodes:'ℓ = 2 → 2 angular nodes (two planes)',nodal:{planes:[[1,0,0],[0,0,1]]}},
+ dyz:{id:'dyz',name:'d(yz) orbital',lab:'dyz',cls:'d',color:COL.dyz,fn:(u,v,w)=>SQ15*v*w,sc:1.9,anchor:[0,1.5,1.5],
+   shape:'Four-lobed clover lying in the yz-plane, alternating phase.',
+   orient:'Lobes lie in the yz-plane <b>between</b> the y and z axes. Nodal planes: xy and xz.',nodes:'ℓ = 2 → 2 angular nodes (two planes)',nodal:{planes:[[0,1,0],[0,0,1]]}}
+};
+const ORB_ORDER=['s','px','py','pz','dz2','dx2y2','dxy','dxz','dyz'];
+const _meshC={};
+function orbMesh(id){return _meshC[id]||(_meshC[id]=lobeMesh(ORB[id].fn,{k:id==='s'?1:1.6,nt:id==='s'?16:26,np:id==='s'?28:44}))}
+
+/* ---- hybrid orbitals: all members of these sets are ZONAL (same lobe shape, different direction) ---- */
+const ZON={sp:{a:1/Math.SQRT2,b:Math.sqrt(1.5),d:0},sp2:{a:1/SQ3,b:Math.SQRT2,d:0},sp3:{a:.5,b:1.5,d:0},
+  ax:{a:0,b:Math.sqrt(1.5),d:1/Math.SQRT2},oct:{a:1/Math.sqrt(6),b:Math.sqrt(1.5),d:1/SQ3}};
+const zonalF=(z,c)=>z.a+z.b*c+z.d*(SQ5/2)*(3*c*c-1);
+function zonMesh(t){const k='z'+t;return _meshC[k]||(_meshC[k]=lobeMesh((u,v,w)=>zonalF(ZON[t],w),{k:1.55,nt:28,np:40}))}
+const TET=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(vnorm);
+const TRI=[[1,0,0],[-.5,Math.sqrt(3)/2,0],[-.5,-Math.sqrt(3)/2,0]];
+/* coefficients on basis [s, px, py, pz, dz2, dx2-y2] */
+const R2=Math.SQRT2,R3=SQ3,R6=Math.sqrt(6),R12=Math.sqrt(12);
+const HY={
+ sp:{key:'sp',html:'sp',n:2,mix:'1 s + 1 p',invol:['s','px'],left:['py','pz'],atomic:['s','px','py','pz'],geo:'Linear',ang:'180°',
+   hybs:[{d:[1,0,0],z:'sp',c:[1/R2,1/R2,0,0,0,0]},{d:[-1,0,0],z:'sp',c:[1/R2,-1/R2,0,0,0,0]}]},
+ sp2:{key:'sp2',html:'sp<sup>2</sup>',n:3,mix:'1 s + 2 p',invol:['s','px','py'],left:['pz'],atomic:['s','px','py','pz'],geo:'Trigonal planar',ang:'120°',
+   hybs:[{d:TRI[0],z:'sp2',c:[1/R3,Math.sqrt(2/3),0,0,0,0]},{d:TRI[1],z:'sp2',c:[1/R3,-1/R6,1/R2,0,0,0]},{d:TRI[2],z:'sp2',c:[1/R3,-1/R6,-1/R2,0,0,0]}]},
+ sp3:{key:'sp3',html:'sp<sup>3</sup>',n:4,mix:'1 s + 3 p',invol:['s','px','py','pz'],left:[],atomic:['s','px','py','pz'],geo:'Tetrahedral',ang:'109.5°',
+   hybs:TET.map((d,i)=>({d,z:'sp3',c:[.5,.5*Math.sign(d[0]),.5*Math.sign(d[1]),.5*Math.sign(d[2]),0,0]}))},
+ sp3d:{key:'sp3d',html:'sp<sup>3</sup>d',n:5,mix:'1 s + 3 p + 1 d',invol:['s','px','py','pz','dz2'],left:[],atomic:['s','px','py','pz','dz2','dx2y2','dxy','dxz','dyz'],geo:'Trigonal bipyramidal',ang:'90°, 120°, 180°',
+   hybs:[{d:TRI[0],z:'sp2',c:[1/R3,Math.sqrt(2/3),0,0,0,0],eq:1},{d:TRI[1],z:'sp2',c:[1/R3,-1/R6,1/R2,0,0,0],eq:1},{d:TRI[2],z:'sp2',c:[1/R3,-1/R6,-1/R2,0,0,0],eq:1},
+     {d:[0,0,1],z:'ax',c:[0,0,0,1/R2,1/R2,0],ax:1},{d:[0,0,-1],z:'ax',c:[0,0,0,-1/R2,1/R2,0],ax:1}]},
+ sp3d2:{key:'sp3d2',html:'sp<sup>3</sup>d<sup>2</sup>',n:6,mix:'1 s + 3 p + 2 d',invol:['s','px','py','pz','dz2','dx2y2'],left:[],atomic:['s','px','py','pz','dz2','dx2y2','dxy','dxz','dyz'],geo:'Octahedral',ang:'90°, 180°',
+   hybs:[{d:[0,0,1],z:'oct',c:[1/R6,0,0,1/R2,1/R3,0]},{d:[0,0,-1],z:'oct',c:[1/R6,0,0,-1/R2,1/R3,0]},
+     {d:[1,0,0],z:'oct',c:[1/R6,1/R2,0,0,-1/R12,.5]},{d:[-1,0,0],z:'oct',c:[1/R6,-1/R2,0,0,-1/R12,.5]},
+     {d:[0,1,0],z:'oct',c:[1/R6,0,1/R2,0,-1/R12,-.5]},{d:[0,-1,0],z:'oct',c:[1/R6,0,-1/R2,0,-1/R12,-.5]}]}
+};
+const HY_KEYS=['sp','sp2','sp3','sp3d','sp3d2'];
+const BASIS_HTML=['s','p<sub>x</sub>','p<sub>y</sub>','p<sub>z</sub>','d<sub>z²</sub>','d<sub>x²−y²</sub>'];
+function coefHTML(c){let out='';c.forEach((v,i)=>{if(Math.abs(v)<1e-9)return;const a=Math.abs(v).toFixed(3);out+=(out?(v<0?' − ':' + '):(v<0?'−':''))+a+' '+BASIS_HTML[i]});return out}
+/* numerical value of an exact hybrid (from coefficients) in direction (u,v,w) */
+function hybValue(c,u,v,w){const b=[1,SQ3*u,SQ3*v,SQ3*w,SQ5/2*(3*w*w-1),SQ15/2*(u*u-v*v)];return c.reduce((s,x,i)=>s+x*b[i],0)}
+const HYB_LIB={};   // orbital-lab entries for hybrids
+HY_KEYS.forEach(k=>{HY[k].hybs.forEach((h,i)=>{
+  const id=k+':'+(i+1),col=COL.hyb[i%6];
+  HYB_LIB[id]={id,name:HY[k].html+' hybrid #'+(i+1),lab:k+' #'+(i+1),cls:'h',color:col,hy:k,idx:i,zt:h.z,dir:h.d,sc:2.1,anchor:vmul(vnorm(h.d),2.4),
+    shape:'A <b>large directional lobe</b> (the part that overlaps with a neighbour atom) plus a <b>small back lobe</b> of opposite phase pointing the other way. Hybrids are lopsided because the s and p (and d) contributions add on one side and subtract on the other.',
+    orient:'Points toward <b>('+h.d.map(x=>x.toFixed(2)).join(', ')+')</b>. '+(k==='sp3d'?(h.ax?'This is an <b>axial</b> position (on the z-axis).':'This is an <b>equatorial</b> position (in the xy-plane).'):'All '+HY[k].n+' hybrids in this set have identical shape and energy.'),
+    nodes:'Exact composition: <span class="mono">ψ = '+coefHTML(h.c)+'</span>'}})});
+
+/* ---- electron configurations (Z = 1..36) ---- */
+const SYMS='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr'.split(' ');
+const AUF=[['1s',1,2],['2s',2,2],['2p',3,6],['3s',4,2],['3p',5,6],['4s',6,2],['3d',7,10],['4p',8,6]];
+function econfig(Z){const left={Z};let r=Z;const occ={};
+  for(const [n,,cap] of AUF){const x=Math.min(cap,r);occ[n]=x;r-=x}
+  if(Z===24){occ['4s']=1;occ['3d']=5}if(Z===29){occ['4s']=1;occ['3d']=10}
+  return occ}
+function boxStates(n,cap,e){ // Hund's rule: singly occupy first, then pair
+  const nb=cap/2,b=new Array(nb).fill(0);let k=e;for(let i=0;i<nb&&k>0;i++,k--)b[i]=1;for(let i=0;i<nb&&k>0;i++,k--)b[i]=2;return b}
+
+/* ---- elements ---- */
+const ELEM={H:{c:'#f1f5f9',r:.3,en:2.20},Be:{c:'#86efac',r:.46,en:1.57},B:{c:'#f9a8d4',r:.46,en:2.04},C:{c:'#94a3b8',r:.48,en:2.55},N:{c:'#3b82f6',r:.46,en:3.04},
+  O:{c:'#ef4444',r:.44,en:3.44},F:{c:'#22c55e',r:.4,en:3.98},P:{c:'#f59e0b',r:.56,en:2.19},S:{c:'#eab308',r:.56,en:2.58},Cl:{c:'#a3e635',r:.52,en:3.16},
+  Br:{c:'#b45309',r:.6,en:2.96},Xe:{c:'#2dd4bf',r:.66,en:2.60},I:{c:'#a855f7',r:.64,en:2.66},A:{c:'#fbbf24',r:.5,en:2.5},X:{c:'#cbd5e1',r:.34,en:2.5}};
+
+/* ---- molecules ---- */
+const d2r=PI/180;
+const Pol=(r,th,ph)=>[r*Math.sin(th*d2r)*Math.cos(ph*d2r),r*Math.sin(th*d2r)*Math.sin(ph*d2r),r*Math.cos(th*d2r)];
+const TETd=TET.map(d=>vmul(d,1));
+const sin=a=>Math.sin(a*d2r),cos=a=>Math.cos(a*d2r);
+const MOLS={};
+function defMol(o){MOLS[o.id]=o;return o}
+defMol({id:'BeCl2',f:'BeCl<sub>2</sub>',name:'Beryllium chloride (gas)',geo:'Linear',edg:'Linear',sn:2,hybK:'sp',lp:0,bp:2,ideal:'180°',actual:'Cl–Be–Cl = 180°',polar:'Non-polar',
+  note:'Be has only 2 valence electrons, so it forms two σ bonds and ends up with an incomplete octet. Its 2 unhybridized 2p orbitals stay empty.',
+  atoms:[['Be',[0,0,0]],['Cl',[1.75,0,0]],['Cl',[-1.75,0,0]]],bonds:[[0,1,1],[0,2,1]],centers:[{i:0,hyb:'sp',lps:[],emptyP:true}],angles:[[1,0,2]]});
+defMol({id:'CO2',f:'CO<sub>2</sub>',name:'Carbon dioxide',geo:'Linear',edg:'Linear',sn:2,hybK:'sp',lp:0,bp:2,ideal:'180°',actual:'O=C=O = 180°',polar:'Non-polar (dipoles cancel)',
+  note:'Central C: 2 σ bonds, 0 lone pairs → sp. Each C=O is 1 σ (sp–O) + 1 π. The two π bonds use C’s two <b>unhybridized</b> p orbitals (py and pz), which are perpendicular to each other.',
+  atoms:[['C',[0,0,0]],['O',[1.16,0,0]],['O',[-1.16,0,0]]],bonds:[[0,1,2],[0,2,2]],centers:[{i:0,hyb:'sp',lps:[]}],angles:[[1,0,2]]});
+defMol({id:'BF3',f:'BF<sub>3</sub>',name:'Boron trifluoride',geo:'Trigonal planar',edg:'Trigonal planar',sn:3,hybK:'sp2',lp:0,bp:3,ideal:'120°',actual:'F–B–F = 120°',polar:'Non-polar',
+  note:'B has 3 valence electrons → 3 σ bonds, 0 lone pairs → sp². The leftover unhybridized p orbital (perpendicular to the plane) is <b>empty</b>, which makes BF₃ a strong Lewis acid.',
+  atoms:[['B',[0,0,0]],['F',Pol(1.31,90,90)],['F',Pol(1.31,90,210)],['F',Pol(1.31,90,330)]],bonds:[[0,1,1],[0,2,1],[0,3,1]],centers:[{i:0,hyb:'sp2',lps:[],emptyP:true}],angles:[[1,0,2]]});
+{const hx=1.09*cos(121.3),hy=1.09*sin(121.3);
+defMol({id:'C2H4',f:'C<sub>2</sub>H<sub>4</sub>',name:'Ethylene (ethene)',geo:'Trigonal planar (around each C)',edg:'Trigonal planar',sn:3,hybK:'sp2',lp:0,bp:3,ideal:'120°',actual:'H–C–H ≈ 117°, H–C=C ≈ 121°',polar:'Non-polar',
+  note:'Each C: 3 σ bonds (2 C–H + 1 C–C), 0 lone pairs → sp². The 4 C–H bonds and the C–C σ bond lie in one plane; the unhybridized p orbitals overlap <b>sideways</b> above and below this plane to make the π bond.',
+  atoms:[['C',[-.667,0,0]],['C',[.667,0,0]],['H',[-.667+hx,hy,0]],['H',[-.667+hx,-hy,0]],['H',[.667-hx,hy,0]],['H',[.667-hx,-hy,0]]],
+  bonds:[[0,1,2],[0,2,1],[0,3,1],[1,4,1],[1,5,1]],centers:[{i:0,hyb:'sp2',lps:[],pi:true},{i:1,hyb:'sp2',lps:[],pi:true}],angles:[[2,0,3],[1,0,2]]})}
+defMol({id:'CH4',f:'CH<sub>4</sub>',name:'Methane',geo:'Tetrahedral',edg:'Tetrahedral',sn:4,hybK:'sp3',lp:0,bp:4,ideal:'109.5°',actual:'H–C–H = 109.5°',polar:'Non-polar',
+  note:'Carbon: 2s²2p² → promote one 2s electron → 2s¹2p³ → mix all four → four equivalent sp³ orbitals, each holding one electron, each overlapping with an H 1s.',
+  atoms:[['C',[0,0,0]],...TET.map(d=>['H',vmul(d,1.09)])],bonds:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],centers:[{i:0,hyb:'sp3',lps:[]}],angles:[[1,0,2]]});
+{const a=111.8;defMol({id:'NH3',f:'NH<sub>3</sub>',name:'Ammonia',geo:'Trigonal pyramidal',edg:'Tetrahedral',sn:4,hybK:'sp3',lp:1,bp:3,ideal:'109.5°',actual:'H–N–H ≈ 107°',polar:'Polar',
+  note:'N has 3 bonds + 1 lone pair = 4 domains → sp³. Electron-domain geometry is tetrahedral, but the lone pair is not an atom, so the <b>molecular</b> geometry is trigonal pyramidal. The lone pair repels more strongly, squeezing H–N–H to ≈107°.',
+  atoms:[['N',[0,0,0]],['H',Pol(1.01,a,0)],['H',Pol(1.01,a,120)],['H',Pol(1.01,a,240)]],bonds:[[0,1,1],[0,2,1],[0,3,1]],centers:[{i:0,hyb:'sp3',lps:[[0,0,1]]}],angles:[[1,0,2]]})}
+defMol({id:'H2O',f:'H<sub>2</sub>O',name:'Water',geo:'Bent',edg:'Tetrahedral',sn:4,hybK:'sp3',lp:2,bp:2,ideal:'109.5°',actual:'H–O–H ≈ 104.5°',polar:'Polar',
+  note:'O has 2 bonds + 2 lone pairs = 4 domains → sp³. Two lone pairs push the bonds closer together (104.5°), giving a <b>bent</b> molecule.',
+  atoms:[['O',[0,0,0]],['H',Pol(.96,127.75,0)],['H',Pol(.96,127.75,180)]],bonds:[[0,1,1],[0,2,1]],centers:[{i:0,hyb:'sp3',lps:[[0,.839,.545],[0,-.839,.545]]}],angles:[[1,0,2]]});
+defMol({id:'PCl5',f:'PCl<sub>5</sub>',name:'Phosphorus pentachloride',geo:'Trigonal bipyramidal',edg:'Trigonal bipyramidal',sn:5,hybK:'sp3d',lp:0,bp:5,ideal:'90°, 120°, 180°',actual:'Cl<sub>ax</sub>–P–Cl<sub>eq</sub> = 90°, Cl<sub>eq</sub>–P–Cl<sub>eq</sub> = 120°, Cl<sub>ax</sub>–P–Cl<sub>ax</sub> = 180°',polar:'Non-polar',
+  note:'Five σ bonds → 5 domains → sp³d in the textbook model. The two axial P–Cl bonds (2.19 Å) are longer than the three equatorial ones (2.04 Å).',
+  atoms:[['P',[0,0,0]],['Cl',Pol(2.04,90,0)],['Cl',Pol(2.04,90,120)],['Cl',Pol(2.04,90,240)],['Cl',[0,0,2.19]],['Cl',[0,0,-2.19]]],bonds:[[0,1,1],[0,2,1],[0,3,1],[0,4,1],[0,5,1]],centers:[{i:0,hyb:'sp3d',lps:[],ax:[4,5]}],angles:[[1,0,2],[4,0,1],[4,0,5]]});
+{const e=1.55,a=1.65;defMol({id:'SF4',f:'SF<sub>4</sub>',name:'Sulfur tetrafluoride',geo:'Seesaw',edg:'Trigonal bipyramidal',sn:5,hybK:'sp3d',lp:1,bp:4,ideal:'90°, 120°, 180°',actual:'F<sub>ax</sub>–S–F<sub>ax</sub> ≈ 173°, F<sub>eq</sub>–S–F<sub>eq</sub> ≈ 102°',polar:'Polar',
+  note:'4 bonds + 1 lone pair = 5 domains → sp³d. The lone pair sits in an <b>equatorial</b> position (fewer 90° repulsions), so removing it leaves a seesaw shape.',
+  atoms:[['S',[0,0,0]],['F',[-e*cos(50.8),e*sin(50.8),0]],['F',[-e*cos(50.8),-e*sin(50.8),0]],['F',[-a*sin(3.5),0,a*cos(3.5)]],['F',[-a*sin(3.5),0,-a*cos(3.5)]]],bonds:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],centers:[{i:0,hyb:'sp3d',lps:[[1,0,0]],ax:[3,4]}],angles:[[3,0,4],[1,0,2]]})}
+{const e=1.60,a=1.70;defMol({id:'ClF3',f:'ClF<sub>3</sub>',name:'Chlorine trifluoride',geo:'T-shaped',edg:'Trigonal bipyramidal',sn:5,hybK:'sp3d',lp:2,bp:3,ideal:'90°, 120°, 180°',actual:'F<sub>ax</sub>–Cl–F<sub>eq</sub> ≈ 87.5°',polar:'Polar',
+  note:'3 bonds + 2 lone pairs = 5 domains → sp³d. Both lone pairs occupy equatorial positions, leaving the three F atoms in a “T”.',
+  atoms:[['Cl',[0,0,0]],['F',[-e,0,0]],['F',[-a*sin(2.5),0,a*cos(2.5)]],['F',[-a*sin(2.5),0,-a*cos(2.5)]]],bonds:[[0,1,1],[0,2,1],[0,3,1]],centers:[{i:0,hyb:'sp3d',lps:[[.5,.866,0],[.5,-.866,0]],ax:[2,3]}],angles:[[2,0,1],[2,0,3]]})}
+defMol({id:'XeF2',f:'XeF<sub>2</sub>',name:'Xenon difluoride',geo:'Linear',edg:'Trigonal bipyramidal',sn:5,hybK:'sp3d',lp:3,bp:2,ideal:'90°, 120°, 180°',actual:'F–Xe–F = 180°',polar:'Non-polar',
+  note:'2 bonds + 3 lone pairs = 5 domains → sp³d. The 3 lone pairs form a trigonal plane around Xe; the 2 F atoms sit on the axis → <b>linear</b> molecule from a trigonal bipyramidal electron arrangement.',
+  atoms:[['Xe',[0,0,0]],['F',[0,0,2.0]],['F',[0,0,-2.0]]],bonds:[[0,1,1],[0,2,1]],centers:[{i:0,hyb:'sp3d',lps:[[1,0,0],[-.5,.866,0],[-.5,-.866,0]],ax:[1,2]}],angles:[[1,0,2]]});
+defMol({id:'SF6',f:'SF<sub>6</sub>',name:'Sulfur hexafluoride',geo:'Octahedral',edg:'Octahedral',sn:6,hybK:'sp3d2',lp:0,bp:6,ideal:'90°, 180°',actual:'all F–S–F = 90° (adjacent) or 180° (opposite)',polar:'Non-polar',
+  note:'Six σ bonds → 6 domains → sp³d² in the textbook model: three pairs of opposite directions along x, y and z.',
+  atoms:[['S',[0,0,0]],['F',[1.56,0,0]],['F',[-1.56,0,0]],['F',[0,1.56,0]],['F',[0,-1.56,0]],['F',[0,0,1.56]],['F',[0,0,-1.56]]],bonds:[1,2,3,4,5,6].map(i=>[0,i,1]),centers:[{i:0,hyb:'sp3d2',lps:[]}],angles:[[1,0,3],[1,0,2]]});
+defMol({id:'BrF5',f:'BrF<sub>5</sub>',name:'Bromine pentafluoride',geo:'Square pyramidal',edg:'Octahedral',sn:6,hybK:'sp3d2',lp:1,bp:5,ideal:'90°, 180°',actual:'F<sub>ax</sub>–Br–F<sub>basal</sub> ≈ 85°',polar:'Polar',
+  note:'5 bonds + 1 lone pair = 6 domains → sp³d². The lone pair takes one octahedral corner; the five F atoms form a square pyramid (the Br atom sits just above the base).',
+  atoms:[['Br',[0,0,0]],['F',[0,0,1.69]],...[0,90,180,270].map(p=>['F',Pol(1.77,84.8,p)])],bonds:[1,2,3,4,5].map(i=>[0,i,1]),centers:[{i:0,hyb:'sp3d2',lps:[[0,0,-1]]}],angles:[[1,0,2],[2,0,4]]});
+defMol({id:'XeF4',f:'XeF<sub>4</sub>',name:'Xenon tetrafluoride',geo:'Square planar',edg:'Octahedral',sn:6,hybK:'sp3d2',lp:2,bp:4,ideal:'90°, 180°',actual:'F–Xe–F = 90° (adjacent), 180° (opposite)',polar:'Non-polar',
+  note:'4 bonds + 2 lone pairs = 6 domains → sp³d². The two lone pairs sit <b>opposite</b> each other (above and below the plane) to minimise lone-pair repulsion, leaving a flat square.',
+  atoms:[['Xe',[0,0,0]],['F',[1.95,0,0]],['F',[-1.95,0,0]],['F',[0,1.95,0]],['F',[0,-1.95,0]]],bonds:[1,2,3,4].map(i=>[0,i,1]),centers:[{i:0,hyb:'sp3d2',lps:[[0,0,1],[0,0,-1]]}],angles:[[1,0,3],[1,0,2]]});
+const MOL_MAIN=['CO2','BF3','CH4','NH3','H2O','PCl5','SF4','ClF3','SF6','BrF5','XeF4','XeF2'];
+const MOL_ALL=['BeCl2','C2H4',...MOL_MAIN];
+const S_ANG=1.6;  // Å → scene units
+Object.values(MOLS).forEach(m=>{m.pos=m.atoms.map(a=>vmul(a[1],S_ANG));m.el=m.atoms.map(a=>a[0])});
+
+function domainsOf(mol,c){const cp=mol.pos[c.i],out=[];
+  mol.bonds.forEach(([a,b])=>{if(a===c.i||b===c.i){const j=a===c.i?b:a;out.push({dir:vnorm(vsub(mol.pos[j],cp)),kind:'bond',atom:j})}});
+  (c.lps||[]).forEach(d=>out.push({dir:vnorm(d),kind:'lp'}));
+  out.forEach(d=>{d.z={sp:'sp',sp2:'sp2',sp3:'sp3',sp3d:(d.kind==='bond'&&c.ax&&c.ax.includes(d.atom))?'ax':'sp2',sp3d2:'oct'}[c.hyb]});
+  return out}
+function netDipole(mol){let s=[0,0,0];
+  mol.bonds.forEach(([a,b])=>{const ea=ELEM[mol.el[a]].en,eb=ELEM[mol.el[b]].en,d=vnorm(vsub(mol.pos[b],mol.pos[a])),m=eb-ea;s=vadd(s,vmul(d,m))});return s}
+function bondAngle(mol,a,c,b){return angDeg(vsub(mol.pos[a],mol.pos[c]),vsub(mol.pos[b],mol.pos[c]))}
+const mlabel=m=>m.f;
+
+/* generic AXnEm builder from (sigma, lone pairs) using ideal directions */
+const MG_TABLE={'2,0':'Linear','3,0':'Trigonal planar','3,1':'Bent','4,0':'Tetrahedral','4,1':'Trigonal pyramidal','4,2':'Bent','5,0':'Trigonal bipyramidal','5,1':'Seesaw','5,2':'T-shaped','5,3':'Linear','6,0':'Octahedral','6,1':'Square pyramidal','6,2':'Square planar','6,3':'T-shaped','6,4':'Linear'};
+const EDG_TABLE={2:'Linear',3:'Trigonal planar',4:'Tetrahedral',5:'Trigonal bipyramidal',6:'Octahedral'};
+const HYB_BY_SN={2:'sp',3:'sp2',4:'sp3',5:'sp3d',6:'sp3d2'};
+const IDEAL_BY_SN={2:'180°',3:'120°',4:'109.5°',5:'90°, 120°, 180°',6:'90°, 180°'};
+function idealDirs(sn){return {2:[[1,0,0],[-1,0,0]],3:TRI,4:TET,5:[[0,0,1],[0,0,-1],...TRI],6:[[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]]}[sn]}
+/* indices (into idealDirs) that become lone pairs, in preferred order */
+const LP_ORDER={3:[1,2],4:[0,1,2,3],5:[2,3,4],6:[1,0,3,2]};   // TBP: equatorial first; octahedron: 2nd LP opposite the 1st
+function axeMol(sig,lp){const sn=sig+lp;if(sn<2||sn>6||!MG_TABLE[sn+','+lp])return null;
+  const dirs=idealDirs(sn).map(d=>vnorm(d)),lpIdx=LP_ORDER[sn].slice(0,lp),bondIdx=dirs.map((_,i)=>i).filter(i=>!lpIdx.includes(i));
+  const L=1.7,atoms=[['A',[0,0,0]],...bondIdx.map(i=>['X',vmul(dirs[i],L)])],ax=[];
+  if(sn===5)bondIdx.forEach((i,k)=>{if(i<2)ax.push(k+1)});
+  const m={id:'axe',f:'AX<sub>'+sig+'</sub>'+(lp?'E<sub>'+lp+'</sub>':''),name:'Generic AX'+sig+(lp?'E'+lp:'')+' model (ideal angles)',geo:MG_TABLE[sn+','+lp],edg:EDG_TABLE[sn],sn,hybK:HYB_BY_SN[sn],lp,bp:sig,ideal:IDEAL_BY_SN[sn],actual:'Ideal angles shown; real molecules are squeezed by lone-pair repulsion.',polar:'—',
+    note:'A generic model: A = central atom, X = bonded atoms, E = lone pair. Directions are the ideal ones for '+sn+' electron domains.',
+    atoms,bonds:atoms.slice(1).map((_,i)=>[0,i+1,1]),centers:[{i:0,hyb:HYB_BY_SN[sn],lps:lpIdx.map(i=>dirs[i]),ax}],angles:[]};
+  m.pos=atoms.map(a=>vmul(a[1],S_ANG));m.el=atoms.map(a=>a[0]);
+  if(m.pos.length>2)m.angles=[[1,0,2]];
+  return m}
+</script><script>/* ===================================================================
+   Interactive components
+=================================================================== */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function el(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild}
+function mkVW(parent,h=420,cls=''){const d=el(`<div class="vw ${cls}" style="height:${h}px"><canvas></canvas><div class="vw-hint">drag: rotate · wheel: zoom · right-drag / shift-drag: pan · double-click: reset</div></div>`);parent.appendChild(d);return d}
+function viewTools(v,{axes=true}={}){
+  const d=el(`<div class="vtools"><button data-a="reset" title="Reset camera">⟲ Reset</button><button data-a="f">Front</button><button data-a="s">Side</button><button data-a="t">Top</button><button data-a="i">Iso</button><button data-a="auto" class="tg">⟳ Auto-rotate</button>${axes?'<button data-a="ax" class="tg on">Axes</button>':''}</div>`);
+  const views={f:[0,0],s:[90,0],t:[-90,89.5],i:[45,35]};
+  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+    if(a==='reset')v.reset();else if(views[a])v.viewTo(...views[a]);
+    else if(a==='auto'){v.auto=!v.auto;b.classList.toggle('on',v.auto)}
+    else if(a==='ax'){v.axes=!v.axes;b.classList.toggle('on',v.axes);v.invalidate()}});
+  if(v.auto)d.querySelector('[data-a=auto]').classList.add('on');
+  return d}
+function toggles(parent,defs,state,onchange){
+  const d=el('<div class="opts"></div>');
+  defs.forEach(([k,label,tip])=>{const b=el(`<button data-k="${k}" class="tg ${state[k]?'on':''}" title="${tip||''}">${label}</button>`);
+    b.onclick=()=>{state[k]=!state[k];b.classList.toggle('on',state[k]);onchange(k)};d.appendChild(b)});
+  parent.appendChild(d);return d}
+const clsName={s:'s',p:'p',d:'d',h:'hybrid'};
+const lum=c=>{const [r,g,b]=hex2rgb(c);return 0.299*r+0.587*g+0.114*b};
+
+/* ---------------------------------------------------------------
+   Orbital Lab  (atomic + hybrid orbitals as 3D regions)
+--------------------------------------------------------------- */
+const ORB_GROUPS=[
+ {n:'s',ids:['s']},{n:'p set',ids:['px','py','pz']},{n:'d set',ids:['dz2','dx2y2','dxy','dxz','dyz']},
+ {n:'sp',ids:['sp:1','sp:2']},{n:'sp²',ids:['sp2:1','sp2:2','sp2:3']},{n:'sp³',ids:['sp3:1','sp3:2','sp3:3','sp3:4']},
+ {n:'sp³d',ids:['sp3d:1','sp3d:2','sp3d:3','sp3d:4','sp3d:5']},{n:'sp³d²',ids:['sp3d2:1','sp3d2:2','sp3d2:3','sp3d2:4','sp3d2:5','sp3d2:6']}];
+const entryOf=id=>ORB[id]||HYB_LIB[id];
+function nodalInsts(en,pos,k){
+  const out=[];if(!en.nodal)return out;const Lh=1.6*k;
+  if(en.nodal.planes)en.nodal.planes.forEach(n=>{n=vnorm(n);let a=vcross(n,[0,0,1]);if(vlen(a)<.1)a=vcross(n,[0,1,0]);a=vnorm(a);const b=vcross(n,a);
+    const q=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([x,y])=>vadd(pos,vadd(vmul(a,x*Lh),vmul(b,y*Lh))));
+    out.push(polyInst(q,'#94a3b8',0.2));for(let i=0;i<4;i++)out.push(lineInst(q[i],q[(i+1)%4],{color:'#94a3b8',w:1,alpha:.8,dash:[4,3]}))});
+  if(en.nodal.cone){const th=54.74*d2r;for(const sg of[1,-1]){for(let r=0;r<16;r++){const ph=TAU*r/16;
+      out.push(lineInst(pos,vadd(pos,vmul([Math.sin(th)*Math.cos(ph),Math.sin(th)*Math.sin(ph),sg*Math.cos(th)],Lh*1.15)),{color:'#94a3b8',w:.8,alpha:.55}))}
+    let prev=null;for(let r=0;r<=32;r++){const ph=TAU*r/32,p=vadd(pos,vmul([Math.sin(th)*Math.cos(ph),Math.sin(th)*Math.sin(ph),sg*Math.cos(th)],Lh*1.15));if(prev)out.push(lineInst(prev,p,{color:'#94a3b8',w:1,alpha:.8}));prev=p}}}
+  return out}
+class OrbitalLab{
+  constructor(root,cfg={}){
+    this.root=root;this.groups=cfg.groups||ORB_GROUPS;this.cfg=cfg;
+    this.st={phase:true,nodes:false,spread:cfg.spread??false,labels:false,wire:false,iso:false,alpha:.78,sel:null};
+    this.ids=[...(cfg.init||this.groups[0].ids)];this.vis=new Set(this.ids);
+    root.classList.add('olab');
+    const left=el('<div class="olab-l"></div>'),right=el('<div class="olab-r"></div>');root.append(left,right);
+    this.vw=mkVW(left,cfg.height||430);this.v=new Viewer(this.vw.querySelector('canvas'),{yaw:30,pitch:20,frame:2.9,axesLen:2.5,auto:cfg.auto});
+    left.insertBefore(viewTools(this.v),this.vw);
+    this.v.onPick=id=>{this.st.sel=(id&&id!==this.st.sel)?id:null;this.refresh()};
+    this.opts=toggles(left,[['phase','± Phase colours','Bright = positive lobe, pale = negative lobe'],['nodes','Nodal surfaces','Show planes / cones where the electron is never found'],['spread','Spread apart','Separate overlapping orbitals'],['labels','All labels'],['wire','Wireframe'],['iso','Isolate selected']],this.st,()=>this.refresh());
+    const sl=el('<label class="sl">Opacity <input type="range" min="20" max="100" value="78"></label>');sl.querySelector('input').oninput=e=>{this.st.alpha=e.target.value/100;this.refresh()};this.opts.appendChild(sl);
+    this.gbar=el('<div class="groups"></div>');right.appendChild(this.gbar);
+    this.groups.forEach(g=>{const b=el(`<button class="grp">${g.n}</button>`);b.onclick=()=>{this.ids=[...g.ids];this.vis=new Set(this.ids);this.st.sel=null;this.refresh();this.v.viewTo(30,20)};this.gbar.appendChild(b)});
+    this.chips=el('<div class="chips"></div>');right.appendChild(this.chips);
+    this.info=el('<div class="oinfo"></div>');right.appendChild(this.info);
+    this.refresh()}
+  refresh(){
+    const st=this.st,n=[...this.vis].filter(i=>this.ids.includes(i)).length,sp=st.spread&&n>1;
+    this.v.frame=sp?Math.max(2.9,(n-1)/2*3.5+2.7):2.9;
+    const insts=[];let k=0;const vis=this.ids.filter(i=>this.vis.has(i));
+    vis.forEach((id,idx)=>{const en=entryOf(id),pos=sp?[0,(idx-(vis.length-1)/2)*3.5,0]:[0,0,0],sc=en.sc*(sp?.78:1);
+      const mesh=en.zt?zonMesh(en.zt):orbMesh(id),rot=en.dir?alignZ(en.dir):null;
+      const dimmed=st.iso&&st.sel&&st.sel!==id;
+      insts.push(meshInst(mesh,{pos,s:sc,color:en.color,alpha:dimmed?.12:st.alpha,id,phase:st.phase&&id!=='s',rot,wire:st.wire,hl:st.sel===id?.7:0}));
+      if(st.labels||st.sel===id)insts.push(textInst(vadd(pos,vmul(en.anchor,sp?.78:1)),en.lab,{color:'#fff',bg:'rgba(10,17,40,.8)',size:12,bold:true}));
+      if(st.nodes&&(!st.iso||!st.sel||st.sel===id))insts.push(...nodalInsts(en,pos,sc/1.9*1.0))});
+    this.v.setInstances(insts);
+    this.chips.innerHTML='';
+    this.ids.forEach(id=>{const en=entryOf(id),c=el(`<div class="chip ${st.sel===id?'sel':''} ${this.vis.has(id)?'':'off'}"><input type="checkbox" ${this.vis.has(id)?'checked':''} title="Show / hide"><span class="sw" style="background:${en.color}"></span><span>${en.lab}</span></div>`);
+      c.querySelector('input').onchange=e=>{e.target.checked?this.vis.add(id):this.vis.delete(id);if(!this.vis.has(id)&&st.sel===id)st.sel=null;this.refresh()};
+      c.onclick=e=>{if(e.target.tagName==='INPUT')return;this.vis.add(id);st.sel=st.sel===id?null:id;this.refresh()};this.chips.appendChild(c)});
+    const en=st.sel&&entryOf(st.sel);
+    this.info.innerHTML=en?`<div class="oi-h"><span class="sw lg" style="background:${en.color}"></span><b>${en.name}</b><span class="badge ${en.cls}">${clsName[en.cls]}</span></div>
+      <p>${en.shape}</p><p><b>Orientation:</b> ${en.orient}</p><p class="nodes"><b>Nodes:</b> ${en.nodes}</p>`
+      :`<div class="oi-h"><b>Select an orbital</b></div><p>Click a lobe in the 3D view, or click a chip above, to see its label, shape and orientation. Tick a chip to show or hide it. Choose a <i>set</i> to explore s, p, d or a whole hybrid set.</p>
+      <p class="legend"><span class="sw" style="background:${COL.s}"></span>s &nbsp;<span class="sw" style="background:${COL.px}"></span>p &nbsp;<span class="sw" style="background:${COL.dz2}"></span>d &nbsp;<span class="sw" style="background:${COL.hyb[0]}"></span>hybrid</p>
+      <p class="small">Surfaces show the <i>angular</i> part of each orbital (the boundary of the region where the electron is most likely found). Bright = + phase, pale = − phase.</p>`;
+    this.gbar.querySelectorAll('.grp').forEach((b,i)=>b.classList.toggle('on',JSON.stringify(this.groups[i].ids)===JSON.stringify(this.ids)))}
+}
+
+/* ---------------------------------------------------------------
+   Hybridization transformation panel (staged, animated)
+--------------------------------------------------------------- */
+const bx=(l,cls,b)=>({l,cls,b});
+const BOXES={
+ sp:[{atom:'Be',lab:'Be (BeCl₂)',g:[bx('2p','p',[0,0,0]),bx('2s','s',[2])],p:[bx('2p','p',[1,0,0]),bx('2s','s',[1])],h:[bx('2p','p',[0,0]),bx('sp','h',[1,1])]},
+     {atom:'C',lab:'C (CO₂)',g:[bx('2p','p',[1,1,0]),bx('2s','s',[2])],p:[bx('2p','p',[1,1,1]),bx('2s','s',[1])],h:[bx('2p','p',[1,1]),bx('sp','h',[1,1])]}],
+ sp2:[{atom:'B',lab:'B (BF₃)',g:[bx('2p','p',[1,0,0]),bx('2s','s',[2])],p:[bx('2p','p',[1,1,0]),bx('2s','s',[1])],h:[bx('2p','p',[0]),bx('sp²','h',[1,1,1])]},
+      {atom:'C',lab:'C (C₂H₄)',g:[bx('2p','p',[1,1,0]),bx('2s','s',[2])],p:[bx('2p','p',[1,1,1]),bx('2s','s',[1])],h:[bx('2p','p',[1]),bx('sp²','h',[1,1,1])]}],
+ sp3:[{atom:'C',lab:'C (CH₄)',g:[bx('2p','p',[1,1,0]),bx('2s','s',[2])],p:[bx('2p','p',[1,1,1]),bx('2s','s',[1])],h:[bx('sp³','h',[1,1,1,1])]},
+      {atom:'N',lab:'N (NH₃)',g:[bx('2p','p',[1,1,1]),bx('2s','s',[2])],p:null,h:[bx('sp³','h',[2,1,1,1])]},
+      {atom:'O',lab:'O (H₂O)',g:[bx('2p','p',[2,1,1]),bx('2s','s',[2])],p:null,h:[bx('sp³','h',[2,2,1,1])]}],
+ sp3d:[{atom:'P',lab:'P (PCl₅)',g:[bx('3d','d',[0,0,0,0,0]),bx('3p','p',[1,1,1]),bx('3s','s',[2])],p:[bx('3d','d',[1,0,0,0,0]),bx('3p','p',[1,1,1]),bx('3s','s',[1])],h:[bx('3d','d',[0,0,0,0]),bx('sp³d','h',[1,1,1,1,1])]}],
+ sp3d2:[{atom:'S',lab:'S (SF₆)',g:[bx('3d','d',[0,0,0,0,0]),bx('3p','p',[2,1,1]),bx('3s','s',[2])],p:[bx('3d','d',[1,1,0,0,0]),bx('3p','p',[1,1,1]),bx('3s','s',[1])],h:[bx('3d','d',[0,0,0]),bx('sp³d²','h',[1,1,1,1,1,1])]}]};
+const arrow=['','↑','↑↓'];
+function rowsHTML(rows){return rows.map(r=>`<div class="brow"><span class="bl ${r.cls}">${r.l}</span><span class="bxs">${r.b.map(s=>`<i class="bx ${r.cls}">${arrow[s]}</i>`).join('')}</span></div>`).join('')}
+const STAGES=['Original orbitals','Pick the orbitals that mix','Mixing','Hybrid orbitals formed','Unhybridized orbitals & geometry'];
+class TransformPanel{
+  constructor(root,o={}){
+    this.root=root;root.classList.add('tp');this.T=0;this.playing=false;this.lig=true;this.lab=true;this.phase=true;this.atomIdx=0;this.o=o;
+    const top=el('<div class="tp-types"></div>');root.appendChild(top);this.top=top;
+    if(o.selectable)HY_KEYS.forEach(k=>{const b=el(`<button class="grp" data-k="${k}">${HY[k].html}</button>`);b.onclick=()=>{this.setType(k);this.T=0;this.playing=false;this.update()};top.appendChild(b)});
+    const stg=el('<div class="stages"></div>');root.appendChild(stg);this.stg=stg;
+    STAGES.forEach((s,i)=>{const b=el(`<button class="stg"><i>${i+1}</i><span>${s}</span></button>`);b.onclick=()=>this.goStage(i);stg.appendChild(b)});
+    const grid=el('<div class="tp-grid"></div>');root.appendChild(grid);
+    const left=el('<div class="tp-l"></div>'),right=el('<div class="tp-r"></div>');grid.append(left,right);
+    this.vw=mkVW(left,o.height||430);this.v=new Viewer(this.vw.querySelector('canvas'),{yaw:30,pitch:18,frame:5,axesLen:2.2});
+    this.badge=el('<div class="vw-badge"></div>');this.vw.appendChild(this.badge);
+    left.insertBefore(viewTools(this.v),this.vw);
+    const ctl=el(`<div class="tp-ctl"><button data-a="prev" title="Previous stage">⏮</button><button data-a="play" class="main">▶ Play</button><button data-a="next" title="Next stage">⏭</button><button data-a="replay">↻ Replay</button><input type="range" min="0" max="499" value="0" class="scrub"></div>`);
+    left.appendChild(ctl);this.ctl=ctl;
+    ctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,s=Math.floor(this.T);
+      if(a==='play'){if(this.T>=4.98)this.T=0;this.playing=!this.playing}
+      else if(a==='replay'){this.T=0;this.playing=true}
+      else if(a==='next')this.goStage(Math.min(4,s+1));else if(a==='prev')this.goStage(Math.max(0,(this.T-s>0.3?s:s-1)));
+      this.update()});
+    ctl.querySelector('.scrub').oninput=e=>{this.T=e.target.value/100;this.playing=false;this.update()};
+    toggles(left,[['lab','Labels'],['lig','Ligand orbitals (overlap)','Show the neighbouring atom’s orbitals that each hybrid will overlap with'],['phase','± Phase colours']],this,()=>this.update());
+    this.txt=el('<div class="tp-txt"></div>');right.appendChild(this.txt);
+    this.eng=el('<div class="tp-eng"></div>');right.appendChild(this.eng);
+    this.v.onFrame=dt=>{if(this.playing){const dur=[1.2,1.8,3.2,2.2,2.4][Math.min(4,Math.floor(this.T))];this.T+=dt/dur;if(this.T>=4.999){this.T=4.999;this.playing=false}this.update()}
+      this.fit()};
+    this.setType(o.type||'sp3');this.update()}
+  goStage(i){this.T=i;this.playing=(i===2);this.update()}
+  setType(k){
+    this.k=k;const hy=HY[k];this.hy=hy;this.atomIdx=0;
+    $$('.grp',this.top).forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+    const two=hy.atomic.length>4,rowS=.6;
+    this.orig=hy.atomic.map((id,i)=>{let row;
+      if(!two)row=[0,[-3.75,-1.25,1.25,3.75][i],0];else if(i<4)row=[0,[-3.75,-1.25,1.25,3.75][i],1.9];else row=[0,(i-6)*2.5,-1.9];
+      return {id,row,inv:hy.invol.includes(id),left:hy.left.includes(id),base:ORB[id].sc*rowS,
+        inst:meshInst(orbMesh(id),{color:ORB[id].color,id,alpha:.85,s:ORB[id].sc*rowS,pos:row}),
+        lab:textInst(row,ORB[id].lab,{color:'#cbd5f5',size:11,bold:true,dy:0})}});
+    this.hybs=hy.hybs.map((h,i)=>({h,inst:meshInst(zonMesh(h.z),{color:COL.hyb[i%6],rot:alignZ(h.d),s:0,alpha:0,id:'h'+i}),lab:textInst(vmul(vnorm(h.d),2.6),(k==='sp'?'sp':k.replace('sp','sp')).replace('2','²').replace('3','³')+' #'+(i+1),{color:'#fff',size:11,bold:true,bg:'rgba(10,17,40,.75)'})}));
+    this.ligs=hy.hybs.map(h=>meshInst(orbMesh('s'),{pos:vmul(vnorm(h.d),2.55),s:.8,color:COL.s,alpha:0,phase:false}));
+    this.extent=two?[6.6,3.7]:[5.4,2.2];this.renderBoxes();this.v.reset()}
+  renderBoxes(){const bs=BOXES[this.k],b=bs[this.atomIdx];
+    this.eng.innerHTML=`<div class="eng-h">Orbital-box (energy) diagram ${bs.length>1?'<span class="atoms">'+bs.map((a,i)=>`<button class="mini ${i===this.atomIdx?'on':''}" data-i="${i}">${a.lab}</button>`).join('')+'</span>':'<span class="atoms"><span class="mini on">'+b.lab+'</span></span>'}</div>
+      <div class="eng-cols"><div class="ecol" data-c="0"><h5>① Ground state</h5>${rowsHTML(b.g)}</div>
+      <div class="ecol" data-c="1"><h5>② Promotion</h5>${b.p?rowsHTML(b.p):'<p class="small">No promotion needed: the lone pair(s) are already in place.</p>'}</div>
+      <div class="ecol" data-c="2"><h5>③ Hybridized</h5>${rowsHTML(b.h)}</div></div>
+      <p class="small eng-note">${b.p?'One <b>promotion</b> step moves electron(s) up so that every hybrid orbital can hold one unpaired electron for bonding.':'Hybrid orbitals can hold lone pairs too: here some hybrids are filled with 2 electrons.'} ${this.k==='sp3d'||this.k==='sp3d2'?'<br><b>Model note:</b> using 3d orbitals this way is the traditional textbook picture; modern calculations show d orbitals contribute little in main-group compounds.':''}</p>`;
+    $$('.mini',this.eng).forEach(m=>m.onclick=()=>{this.atomIdx=+m.dataset.i;this.renderBoxes();this.update()})}
+  fit(){const T=this.T,m=ease(T-2),[eh,ev]=this.extent,W=this.v.W||1,H=this.v.H||1;
+    const h=eh*(1-m)+3.1*m,vv=ev*(1-m)+3.1*m;const target=Math.max(vv,h*H/W)*1.06;
+    if(Math.abs(this.v.frame-target)>.002){this.v.frame+=(target-this.v.frame)*.25;this.v.dirty=true}}
+  update(){
+    const T=this.T,s=Math.min(4,Math.floor(T)),mix=ease(T-2),dim=ease((T-1)/.35),st5=ease(T-4+.0),hy=this.hy;
+    const out=[];
+    this.orig.forEach(o=>{
+      const e=o.inst,pos=vlerp(o.row,[0,0,0],mix);let alpha=.86,sc=o.base;
+      if(o.inv){alpha=.88*(1-mix);sc=o.base*(1-.25*mix)}
+      else if(o.left){alpha=.86*(1-.68*dim);if(T>=4)alpha=.3+.6*ease(T-4)*1.0;if(T<2)pos[0]=o.row[0]}
+      else{alpha=.86*(1-.68*dim)*(1-mix)}
+      if(!o.inv&&!o.left&&T<2)alpha=.86*(1-.68*dim);
+      e.pos=pos;e.s=o.left&&T>=2?ORB[o.id].sc*(o.base/ORB[o.id].sc)*(1+.55*mix):sc;e.alpha=alpha;e.phase=this.phase&&o.id!=='s';e.hl=(o.inv&&T>=1&&T<2)?.35:(o.left&&T>=4?.4+.3*Math.sin(performance.now()/260):0);
+      if(alpha>.01)out.push(e);
+      if(this.lab&&alpha>.08&&mix<.45){o.lab.pos=vadd(pos,[0,0,-(o.base/ORB[o.id].sc*1.9+.35)]);o.lab.alpha=Math.min(1,alpha*1.4)*(1-mix*2);
+        o.lab.color=(o.inv&&T>=1)?'#fde68a':'#cbd5f5';o.lab.text=ORB[o.id].lab+(o.inv&&T>=1&&T<2?' ★':'');if(o.lab.alpha>.02)out.push(o.lab)}
+    });
+    const hs=1.0;this.hybs.forEach((hh,i)=>{const e=hh.inst;e.s=2.05*mix;e.alpha=(.9*mix)*(1-.55*st5);e.phase=this.phase;e.hl=0;if(e.alpha>.01)out.push(e);
+      if(this.lab&&T>=3){hh.lab.alpha=Math.min(1,(T-3)*2);hh.lab.text=hy.html.replace(/<sup>/g,'').replace(/<\/sup>/g,'').replace(/2/,'²').replace(/3/,'³');hh.lab.text=(hy.key.replace('sp3d2','sp³d²').replace('sp3d','sp³d').replace('sp3','sp³').replace('sp2','sp²'))+' #'+(i+1);hh.lab.pos=vmul(vnorm(hh.h.d),2.75);out.push(hh.lab)}});
+    if(this.lig){this.ligs.forEach(l=>{l.alpha=.38*ease((T-3.2)/.6);if(l.alpha>.01)out.push(l)});
+      if(T>3.8){out.push(textInst([0,0,-3.3],'ligand orbitals (e.g. H 1s) overlap the big lobes',{color:'#fde68a',size:11,alpha:ease((T-3.8)/.4)}))}}
+    if(T>=3.6){const a=ease((T-3.6)/.6);const ds=hy.hybs.map(h=>vnorm(h.d));
+      ds.forEach((d,i)=>out.push(lineInst([0,0,0],vmul(d,2.9),{color:'#fde68a',w:1,dash:[3,4],alpha:.55*a})));
+      for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++)if(angDeg(ds[i],ds[j])<126)out.push(lineInst(vmul(ds[i],2.9),vmul(ds[j],2.9),{color:'#7dd3fc',w:1,dash:[2,4],alpha:.35*a}));
+      const angs=hy.key==='sp3d'?[[0,1],[0,3],[3,4]]:hy.key==='sp3d2'?[[0,2],[2,3]]:[[0,1]];
+      angs.forEach(([i,j])=>{const u=ds[i],v=ds[j],w=angDeg(u,v);let mid=vnorm(vadd(u,v));if(w>175)mid=[0,0,.9];
+        if(w<175){const om=w*d2r,pts=[];for(let t=0;t<=12;t++){const f=t/12,p=vadd(vmul(u,Math.sin((1-f)*om)/Math.sin(om)),vmul(v,Math.sin(f*om)/Math.sin(om)));pts.push(vmul(p,.9))}
+          for(let t=0;t<12;t++)out.push(lineInst(pts[t],pts[t+1],{color:'#fff',w:1.8,alpha:a}))}
+        out.push(textInst(vmul(mid,w>175?1:1.25),Math.round(w*10)/10+'°',{color:'#fff',size:13,bold:true,bg:'rgba(10,17,40,.8)',alpha:a}))})}
+    if(T>=4&&hy.left.length&&this.lab){hy.left.forEach(id=>{const e=ORB[id];out.push(textInst(vmul(vnorm(e.anchor),2.0),(ORB[id].lab)+' (unhybridized)',{color:'#7dd3fc',size:12,bold:true,bg:'rgba(10,17,40,.8)',alpha:ease(T-4)}))})}
+    this.v.setInstances(out);
+    // text + UI
+    this.badge.textContent=`Stage ${s+1} of 5 · ${STAGES[s]}`;
+    $$('.stg',this.stg).forEach((b,i)=>{b.classList.toggle('on',i===s);b.classList.toggle('done',i<s)});
+    this.ctl.querySelector('.scrub').value=Math.round(T*100);this.ctl.querySelector('.main').textContent=this.playing?'⏸ Pause':(T>=4.98?'▶ Replay':'▶ Play');
+    this.txt.innerHTML=this.stageText(s);
+    $$('.ecol',this.eng).forEach(c=>{const i=+c.dataset.c;c.classList.toggle('act',(s===0&&i===0)||(s===1&&i<=1&&(i===1||!BOXES[this.k][this.atomIdx].p))||(s>=3&&i===2)||(s===2&&i===1))})}
+  stageText(s){const hy=this.hy,n=hy.n,nm=hy.html,left=hy.left.length;const dd=hy.atomic.length>4;
+    return [`<h4>1 · Start with the atomic orbitals</h4><p>An isolated atom has <b>one s orbital</b> (sphere), <b>three p orbitals</b> (dumbbells along x, y, z)${dd?' and <b>five d orbitals</b> (clover shapes and a ring-and-lobes shape)':''}. They have different shapes and, in the free atom, different energies.</p><p class="small">Colours: <span class="c s">s</span> <span class="c p">p</span>${dd?' <span class="c d">d</span>':''}</p>`,
+     `<h4>2 · Choose the orbitals that will mix</h4><p>To make ${n} equivalent bonds the atom mixes <b>${hy.mix}</b> (marked ★). ${left?`The other ${left} p orbital${left>1?'s are':' is'} <b>left alone</b> (unhybridized).`:'All the valence p orbitals take part.'}${dd?' The remaining d orbitals are not used in this model.':''}</p><p class="small">First, electrons may be <b>promoted</b> (see ① → ② on the right) so each orbital that will bond has one unpaired electron.</p>`,
+     `<h4>3 · Mixing</h4><p>The mathematical <b>combination</b> of ${n} orbitals gives ${n} new orbitals. Watch the original shapes fade while ${n} hybrids grow. <b>${n} orbitals in → ${n} hybrid orbitals out</b>: orbitals are never created or lost.</p>`,
+     `<h4>4 · ${n} ${nm} hybrid orbitals</h4><p>Each hybrid has a <b>large lobe</b> (bright) for bonding and a tiny back lobe (pale). They are <b>equivalent</b> and point to the corners of a <b>${hy.geo.toLowerCase()}</b> arrangement, ${hy.ang} apart${hy.key==='sp3d'?' (3 equatorial + 2 axial)':''}.</p><p class="small">Drag to rotate and check the angles. Switch on “Ligand orbitals” to see head-on overlap (σ bonds).</p>`,
+     `<h4>5 · What is left over?</h4>${left?`<p><b>${left} unhybridized p orbital${left>1?'s':''}</b> ${left>1?'remain, perpendicular to the hybrids’ axis, and form':'remains, perpendicular to the plane of the hybrids, and forms'} <b>π bonds</b> in double/triple bonds.</p>`:`<p>No unhybridized p orbital is left: ${hy.atomic.length>4?'all s and p orbitals (and some d) are used in the hybrid set.':'all s and p orbitals are used, so this centre forms only σ bonds and lone pairs.'}</p>`}<p>The set points to a <b>${hy.geo.toLowerCase()}</b> electron-domain geometry with ideal angle(s) <b>${hy.ang}</b>.</p>`][s]}
+}
+
+/* ---------------------------------------------------------------
+   Molecule explorer
+--------------------------------------------------------------- */
+const MOLSTATE={labels:true,bonds:true,lp:true,ang:true,len:false,hyb:false,dom:false,dip:false};
+class MolView{
+  constructor(root,o={}){
+    this.root=root;root.classList.add('mv');this.o=o;this.mols=o.mols||MOL_MAIN;this.style='ball';
+    this.st={...MOLSTATE,...(o.state||{})};this.sel=null;
+    const bar=el('<div class="mv-chips"></div>');root.appendChild(bar);this.bar=bar;
+    if(!o.hideChips)this.mols.forEach(id=>{const m=MOLS[id],b=el(`<button class="grp" data-id="${id}">${m.f}${o.showGeo?'<small>'+m.geo+'</small>':''}</button>`);b.onclick=()=>this.load(id);bar.appendChild(b)});
+    const grid=el('<div class="mv-grid"></div>');root.appendChild(grid);const L=el('<div class="mv-l"></div>'),R=el('<div class="mv-r"></div>');grid.append(L,R);
+    this.vw=mkVW(L,o.height||440);this.v=new Viewer(this.vw.querySelector('canvas'),{yaw:30,pitch:18,frame:4,axes:false,auto:o.auto});
+    L.insertBefore(viewTools(this.v),this.vw);
+    this.v.onPick=id=>{this.sel=id;this.v.selected=id;this.build();this.selInfo()};
+    const sty=el('<div class="opts"><span class="lbl">Style</span><button class="tg on" data-s="ball">Ball &amp; stick</button><button class="tg" data-s="fill">Space-filling</button><button class="tg" data-s="wire">Wireframe</button></div>');
+    sty.onclick=e=>{const b=e.target.closest('button');if(!b)return;this.style=b.dataset.s;$$('button',sty).forEach(x=>x.classList.toggle('on',x===b));this.build()};L.appendChild(sty);
+    if(o.modeButtons){const mb=el('<div class="opts modeb"><span class="lbl">Quick view</span><button class="mode" data-m="edg">Electron-domain geometry (with lone pairs)</button><button class="mode" data-m="mg">Molecular geometry (atoms only)</button></div>');
+      mb.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='edg')Object.assign(this.st,{lp:true,dom:true,hyb:false,ang:false,labels:true});else Object.assign(this.st,{lp:false,dom:false,hyb:false,ang:true,labels:true});this.build();$$('.mode',mb).forEach(x=>x.classList.toggle('on',x===b))};L.appendChild(mb)}
+    this.optsEl=toggles(L,[['labels','Atom labels'],['bonds','Bonds'],['lp','Lone pairs'],['ang','Bond angles'],['len','Bond lengths'],['hyb','Hybrid orbitals','Show the hybrid (and unhybridized p) orbitals on the central atom'],['dom','Electron-domain shape','Dashed polyhedron through all bonding AND lone-pair directions'],['dip','Net dipole']],this.st,()=>this.build());
+    this.legend=el('<div class="mv-leg"><span><i style="background:#fbbf24"></i>central atom</span><span><i style="background:#cbd5e1"></i>surrounding atoms</span><span><i style="background:#e2e8f0;opacity:.6"></i>lone pair</span><span><i style="background:#fb923c"></i>hybrid lobe</span><span><i style="background:#38bdf8"></i>unhybridized p</span></div>');L.appendChild(this.legend);
+    this.info=el('<div class="minfo"></div>');R.appendChild(this.info);this.selbox=el('<div class="msel"></div>');R.appendChild(this.selbox);
+    this.load(o.init||this.mols[0])}
+  load(id){this.mol=typeof id==='string'?MOLS[id]:id;this.sel=null;this.v.selected=null;
+    $$('.grp',this.bar).forEach(b=>b.classList.toggle('on',b.dataset.id===this.mol.id));
+    let ext=1;this.mol.pos.forEach(p=>ext=Math.max(ext,vlen(p)));this.v.frame=ext+1.9;this.build();this.infoPanel();this.selInfo();this.v.reset()}
+  build(){
+    const m=this.mol,st=this.st,sty=this.style,I=[],cset=new Set(m.centers.map(c=>c.i));
+    const rad=i=>{let r=ELEM[m.el[i]].r*(cset.has(i)?1.12:1);return sty==='fill'?r*2.1:sty==='wire'?.1:r};
+    const colr=i=>cset.has(i)?COL.gold:ELEM[m.el[i]].c;
+    m.pos.forEach((p,i)=>{I.push(atomInst(p,rad(i),colr(i),{id:'a'+i,ring:cset.has(i)&&sty!=='wire'}));
+      if(st.labels&&sty!=='wire')I.push(textInst(p,m.el[i]==='A'?'A':m.el[i],{color:lum(colr(i))>150?'#0b1226':'#fff',size:cset.has(i)?15:12,bold:true,sorted:true,zb:rad(i)*.2}))});
+    if(st.bonds&&sty!=='fill')m.bonds.forEach(([a,b,ord],k)=>{
+      const dir=vnorm(vsub(m.pos[b],m.pos[a])),ra=rad(a),rb=rad(b),A=vadd(m.pos[a],vmul(dir,ra*.75)),B=vsub(m.pos[b],vmul(dir,rb*.75)),M=vlerp(A,B,.5);
+      let pp=vcross(dir,[0,0,1]);if(vlen(pp)<.1)pp=vcross(dir,[0,1,0]);pp=vnorm(pp);
+      const offs=ord===1?[0]:ord===2?[-.5,.5]:[-1,0,1],r=sty==='wire'?.03:(ord===1?.1:ord===2?.075:.065),sp=ord===3?.17:.2;
+      offs.forEach(o=>{const off=vmul(pp,o*sp);
+        [[vadd(A,off),vadd(M,off),a],[vadd(M,off),vadd(B,off),b]].forEach(([p0,p1,at])=>{const cm=cylMesh(p0,p1,r,10);if(cm)I.push(meshInst(cm,{color:colr(at)==='#fbbf24'?'#fcd34d':colr(at),alpha:1,id:'b'+k,phase:false}))})});
+      if(st.len){I.push(textInst(vadd(vlerp(m.pos[a],m.pos[b],.5),vmul(pp,.42)),(vlen(vsub(m.pos[a],m.pos[b]))/S_ANG).toFixed(2)+' Å',{color:'#fde68a',size:11,bg:'rgba(10,17,40,.8)',bold:true}))}});
+    m.centers.forEach((c,ci)=>{const cp=m.pos[c.i],doms=domainsOf(m,c);
+      doms.forEach((d,i)=>{
+        if(d.kind==='lp'){if(st.lp){I.push(meshInst(zonMesh(d.z),{pos:cp,s:1.35,rot:alignZ(d.dir),color:COL.lp,alpha:.5,id:'lp'+ci+'_'+i,phase:false}));
+            const pr=vnorm(vcross(d.dir,[0,0,1]).map(x=>x)),pq=vlen(vcross(d.dir,[0,0,1]))<.1?[1,0,0]:pr;
+            [-1,1].forEach(sg=>I.push(atomInst(vadd(cp,vadd(vmul(d.dir,.95),vmul(pq,sg*.17))),.075,'#ffffff',{alpha:1})));
+            if(st.labels)I.push(textInst(vadd(cp,vmul(d.dir,1.7)),'lone pair',{color:'#e2e8f0',size:11,bg:'rgba(10,17,40,.7)'}))}}
+        else if(st.hyb){I.push(meshInst(zonMesh(d.z),{pos:cp,s:1.55,rot:alignZ(d.dir),color:COL.hyb[i%6],alpha:.5,id:'hy'+ci+'_'+i,phase:true}))}});
+      if(st.hyb&&(c.hyb==='sp'||c.hyb==='sp2')){let ns=[];const ds=doms.filter(d=>d.kind==='bond').map(d=>d.dir);
+        if(c.hyb==='sp'){let u=vcross(ds[0],[0,0,1]);if(vlen(u)<.1)u=vcross(ds[0],[0,1,0]);u=vnorm(u);ns=[u,vcross(ds[0],u)]}else ns=[vnorm(vcross(ds[0],ds[1]))];
+        ns.forEach((n,k)=>{I.push(meshInst(orbMesh('pz'),{pos:cp,s:1.55,rot:alignZ(n),color:k?COL.pz:COL.px,alpha:c.emptyP?.32:.55,id:'up'+ci+k,phase:true}));
+          if(st.labels)I.push(textInst(vadd(cp,vmul(n,1.95)),c.emptyP?'empty p':'unhybridized p',{color:'#7dd3fc',size:11,bg:'rgba(10,17,40,.75)'}))})}
+      if(st.hyb&&c.pi&&ci===0){const p0=m.pos[0],p1=m.pos[1],mid=vlerp(p0,p1,.5),len=vlen(vsub(p1,p0));
+        [1,-1].forEach(sg=>I.push(meshInst(ellipsoidMesh(len/2+.55,.5,.4),{pos:vadd(mid,[0,0,sg*1.0]),color:COL.pi,alpha:.32,phase:false,id:'pi'+sg})));
+        if(st.labels)I.push(textInst(vadd(mid,[0,0,2.0]),'π bond (sideways overlap)',{color:'#fbcfe8',size:12,bold:true,bg:'rgba(10,17,40,.75)'}))}
+      if(st.dom&&ci===0){const R=2.3,pts=doms.map(d=>vadd(cp,vmul(d.dir,R)));
+        for(let i=0;i<pts.length;i++){I.push(atomInst(pts[i],.08,doms[i].kind==='lp'?'#ffffff':'#7dd3fc',{}));for(let j=i+1;j<pts.length;j++)if(angDeg(doms[i].dir,doms[j].dir)<126)I.push(lineInst(pts[i],pts[j],{color:'#7dd3fc',w:1.4,dash:[5,4],alpha:.8}))}
+        I.push(textInst(vadd(cp,[0,0,R+.9]),m.edg+' electron-domain geometry',{color:'#bae6fd',size:12,bold:true,bg:'rgba(10,17,40,.8)'}))}});
+    if(st.ang)m.angles.forEach(([a,c,b])=>{const u=vnorm(vsub(m.pos[a],m.pos[c])),v=vnorm(vsub(m.pos[b],m.pos[c])),w=angDeg(u,v),cp=m.pos[c];
+      const R=Math.min(1.25,.5*Math.min(vlen(vsub(m.pos[a],cp)),vlen(vsub(m.pos[b],cp))));
+      if(w<175){const om=w*d2r,pts=[];for(let t=0;t<=14;t++){const f=t/14;pts.push(vadd(cp,vmul(vadd(vmul(u,Math.sin((1-f)*om)/Math.sin(om)),vmul(v,Math.sin(f*om)/Math.sin(om))),R)))}
+        for(let t=0;t<14;t++)I.push(lineInst(pts[t],pts[t+1],{color:'#fde68a',w:2}));
+        I.push(textInst(vadd(cp,vmul(vnorm(vadd(u,v)),R+.5)),w.toFixed(1)+'°',{color:'#fde68a',size:13,bold:true,bg:'rgba(10,17,40,.85)'}))}
+      else{let pp=vcross(u,[0,0,1]);if(vlen(pp)<.1)pp=[1,0,0];pp=vnorm(pp);const q=vadd(cp,vmul(vlen(vcross(u,[0,0,1]))<.1?[0,1,0]:[0,0,1],.8));
+        I.push(textInst(q,w.toFixed(0)+'°',{color:'#fde68a',size:13,bold:true,bg:'rgba(10,17,40,.85)'}))}});
+    if(st.dip){const n=netDipole(m),l=vlen(n);if(l>.05){const d=vnorm(n),cp=m.pos[m.centers[0].i],a=vadd(cp,vmul(d,-1.1)),b=vadd(cp,vmul(d,Math.min(3.2,1.2+l*1.1)));
+        I.push(lineInst(a,b,{color:'#fb7185',w:3.5,head:true}));I.push(textInst(b,'net dipole μ → δ−',{color:'#fecdd3',size:12,bold:true,bg:'rgba(10,17,40,.85)',dy:-14}))}
+      else I.push(textInst([0,0,-(this.v.frame-.9)],'μ = 0 : bond dipoles cancel',{color:'#fecdd3',size:12,bold:true,bg:'rgba(10,17,40,.85)'}))}
+    this.v.setInstances(I);if(this.optsEl)$$('[data-k]',this.optsEl).forEach(b=>b.classList.toggle('on',!!st[b.dataset.k]))}
+  infoPanel(){const m=this.mol,c=m.centers[0],cen=m.el[c.i];
+    const row=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`;
+    this.info.innerHTML=`<div class="mi-h"><b class="mf">${m.f}</b><span>${m.name}</span></div>
+      <div class="badges"><span class="badge h">${HY[m.hybK].html}</span><span class="badge g">${m.geo}</span></div>
+      <table class="kv">${row('Central atom',cen==='A'?'A':cen)}${row('σ bonds on centre',m.bp)}${row('Lone pairs on centre',m.lp)}${row('Steric number',`${m.bp} + ${m.lp} = <b>${m.sn}</b>`)}${row('Hybridization',`<b>${HY[m.hybK].html}</b>`)}
+      ${row('Electron-domain geometry',m.edg)}${row('Molecular geometry',`<b>${m.geo}</b>`)}${row('Ideal angle(s)',m.ideal)}${row('Actual angle(s)',m.actual)}${row('Polarity',m.polar)}</table>
+      <p class="note">${m.note}</p>`}
+  selInfo(){const m=this.mol,id=this.sel;let h='<p class="small">Tip: click an atom or a bond in the 3D view for details.</p>';
+    if(id&&id[0]==='a'){const i=+id.slice(1),cs=m.centers.some(c=>c.i===i);const nb=m.bonds.filter(b=>b[0]===i||b[1]===i).length;
+      h=`<b>Atom ${m.el[i]}</b> · ${cs?'central atom':'surrounding atom'}<br>Bonds: ${nb} · electronegativity ${ELEM[m.el[i]].en}${cs?`<br>Domains: ${m.sn} (${m.bp} bonding + ${m.lp} lone)`:''}`}
+    else if(id&&id[0]==='b'){const [a,b,o]=m.bonds[+id.slice(1)],len=vlen(vsub(m.pos[a],m.pos[b]))/S_ANG;
+      h=`<b>${m.el[a]}${o===1?'–':o===2?'=':'≡'}${m.el[b]} bond</b><br>Length ${len.toFixed(2)} Å · order ${o} (${o===1?'1 σ':o===2?'1 σ + 1 π':'1 σ + 2 π'})<br>Δχ = ${Math.abs(ELEM[m.el[a]].en-ELEM[m.el[b]].en).toFixed(2)}`}
+    this.selbox.innerHTML=h}
+}
+
+/* ---------------------------------------------------------------
+   σ / π bond lab: ethane, ethene, ethyne
+--------------------------------------------------------------- */
+class BondLab{
+  constructor(root){
+    this.root=root;root.classList.add('mv','bl');this.k='C2H4';this.st={sig:true,pi:true,pz:true,atoms:true,lab:true};
+    const bar=el('<div class="mv-chips"></div>');root.appendChild(bar);this.bar=bar;
+    [['C2H6','C₂H₆ ethane (single)'],['C2H4','C₂H₄ ethene (double)'],['C2H2','C₂H₂ ethyne (triple)']].forEach(([k,l])=>{const b=el(`<button class="grp" data-k="${k}">${l}</button>`);b.onclick=()=>{this.k=k;this.build();this.v.reset()};bar.appendChild(b)});
+    const grid=el('<div class="mv-grid"></div>');root.appendChild(grid);const L=el('<div class="mv-l"></div>'),R=el('<div class="mv-r"></div>');grid.append(L,R);
+    this.vw=mkVW(L,440);this.v=new Viewer(this.vw.querySelector('canvas'),{yaw:25,pitch:20,frame:4.6,axes:false});L.insertBefore(viewTools(this.v),this.vw);
+    toggles(L,[['sig','σ framework (head-on)'],['pi','π cloud (sideways)'],['pz','Unhybridized p lobes'],['atoms','Atoms'],['lab','Labels']],this.st,()=>this.build());
+    L.appendChild(el('<div class="mv-leg"><span><i style="background:#fb923c"></i>hybrid lobe (σ)</span><span><i style="background:#facc15"></i>H 1s</span><span><i style="background:#38bdf8"></i>unhybridized p</span><span><i style="background:#f472b6"></i>π electron cloud</span></div>'));
+    this.info=el('<div class="minfo"></div>');R.appendChild(this.info);this.build()}
+  build(){
+    const k=this.k,st=this.st,I=[],S=1.7,len={C2H6:1.54,C2H4:1.34,C2H2:1.20}[k]*S,h=len/2,CH=1.09*S;
+    $$('.grp',this.bar).forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+    const hyb=k==='C2H6'?'sp3':k==='C2H4'?'sp2':'sp',z=k==='C2H6'?'sp3':k==='C2H4'?'sp2':'sp';
+    const cs=[[-h,0,0],[h,0,0]];
+    const dirsOf=sgn=>{ // sgn=-1: left carbon (other C lies toward +x); sgn=+1: right carbon
+      const toC=[-sgn,0,0];
+      if(k==='C2H2')return {c:toC,h:[[sgn,0,0]]};
+      if(k==='C2H4')return {c:toC,h:[1,-1].map(q=>vnorm([sgn*cos(58.7),q*sin(58.7),0]))};
+      const r=Math.sqrt(8)/3;return {c:toC,h:[0,120,240].map(p=>{const ph=(p+(sgn<0?0:60))*d2r;return [sgn/3,r*Math.cos(ph),r*Math.sin(ph)]})}};
+    cs.forEach((cp,ci)=>{const sgn=ci===0?-1:1,D=dirsOf(sgn);
+      if(st.atoms)I.push(atomInst(cp,.42,ELEM.C.c,{ring:false}));
+      const lobes=[D.c,...D.h];
+      if(st.sig)lobes.forEach((d,i)=>{I.push(meshInst(zonMesh(z),{pos:cp,s:1.45,rot:alignZ(d),color:i===0?'#f59e0b':COL.hyb[(i+2)%6],alpha:.62,phase:true}));
+        if(i>0){const hp=vadd(cp,vmul(d,CH));I.push(meshInst(orbMesh('s'),{pos:hp,s:.62,color:COL.s,alpha:.5,phase:false}));if(st.atoms)I.push(atomInst(hp,.2,ELEM.H.c))}});
+      if(st.atoms&&!st.sig)lobes.slice(1).forEach(d=>{const hp=vadd(cp,vmul(d,CH));I.push(atomInst(hp,.26,ELEM.H.c))});
+      if(st.pz&&k!=='C2H6'){[[0,0,1],...(k==='C2H2'?[[0,1,0]]:[])].forEach(n=>I.push(meshInst(orbMesh('pz'),{pos:cp,s:1.2,rot:alignZ(n),color:n[2]?COL.px:COL.py,alpha:.6,phase:true})))}});
+    if(st.atoms)I.push(lineInst(cs[0],cs[1],{color:'#cbd5e1',w:1.2,dash:[2,3],alpha:.6}));
+    if(st.sig){I.push(meshInst(ellipsoidMesh(.62,.34,.34),{pos:[0,0,0],color:'#fde68a',alpha:.55,phase:false}));if(st.lab)I.push(textInst([0,-.95,.0],'σ',{color:'#fde68a',size:18,bold:true}))}
+    if(st.pi&&k==='C2H4'){[1,-1].forEach(sg=>I.push(meshInst(ellipsoidMesh(len/2+.45,.5,.38),{pos:[0,0,sg*.95],color:COL.pi,alpha:.4,phase:false})));if(st.lab)I.push(textInst([0,0,1.95],'π',{color:'#fbcfe8',size:20,bold:true}))}
+    if(st.pi&&k==='C2H2'){[[0,0,.95],[0,0,-.95],[0,.95,0],[0,-.95,0]].forEach(p=>I.push(meshInst(ellipsoidMesh(len/2+.45,p[1]?.38:.5,p[2]?.38:.5),{pos:p,color:COL.pi,alpha:.34,phase:false})));
+      if(st.lab){I.push(textInst([0,0,1.95],'π₁',{color:'#fbcfe8',size:18,bold:true}));I.push(textInst([0,1.95,0],'π₂',{color:'#fbcfe8',size:18,bold:true}))}}
+    if(st.lab)I.push(textInst([0,0,-2.5],{C2H6:'C–C: 1 σ bond (sp³–sp³ head-on)',C2H4:'C=C: 1 σ (sp²–sp²) + 1 π (p–p sideways)',C2H2:'C≡C: 1 σ (sp–sp) + 2 π (p–p, ⟂ to each other)'}[k],{color:'#e6ebf7',size:13,bold:true,bg:'rgba(10,17,40,.8)'}));
+    this.v.frame=len/2+3.3;this.v.setInstances(I);
+    const T={C2H6:['Ethane · single bond','Each carbon is sp³: four σ bonds (3 C–H + 1 C–C). The C–C σ bond comes from <b>head-on</b> overlap of two sp³ lobes, so the carbons can <b>rotate freely</b> about the bond. No π bond, no unhybridized p orbital.','1 σ','0 π','1.54 Å'],
+      C2H4:['Ethene · double bond','Each carbon is sp²: three σ bonds in one plane (2 C–H + 1 C–C), all ≈120°. The leftover <b>unhybridized p orbital</b> on each carbon stands perpendicular to this plane; the two p orbitals overlap <b>sideways</b> to form a π bond above and below the plane. The π bond <b>locks</b> the molecule flat (no free rotation).','1 σ','1 π','1.34 Å'],
+      C2H2:['Ethyne · triple bond','Each carbon is sp: two σ bonds in a line (1 C–H + 1 C–C), 180°. <b>Two</b> unhybridized p orbitals per carbon (py and pz, ⟂) overlap sideways to give <b>two π bonds</b> whose density forms a ring (cylinder) around the C–C axis.','1 σ','2 π','1.20 Å']}[k];
+    this.info.innerHTML=`<div class="mi-h"><b>${T[0]}</b></div><div class="badges"><span class="badge h">${HY[hyb].html}</span><span class="badge s">${T[2]}</span><span class="badge pi">${T[3]}</span></div><p class="note">${T[1]}</p>
+      <table class="kv"><tr><th>C–C bond length</th><td>${T[4]} (more bonds → shorter, stronger)</td></tr><tr><th>Hybridization of C</th><td>${HY[hyb].html}</td></tr><tr><th>Unhybridized p on each C</th><td>${k==='C2H6'?'0':k==='C2H4'?'1':'2'}</td></tr><tr><th>H–C–H / H–C–C angle</th><td>${k==='C2H6'?'≈ 109.5°':k==='C2H4'?'≈ 117° / 121°':'180° (linear)'}</td></tr></table>`}
+}
+
+/* ---------------------------------------------------------------
+   Orbital overlap demo (σ head-on vs π sideways) with overlap integral
+--------------------------------------------------------------- */
+const OV_MODES={
+  ss:{n:'s + s → σ',a:'s',b:'s',txt:'Two spherical s orbitals overlap <b>head-on</b> along the line between the nuclei. Overlap is the same from every side: a σ bond.'},
+  sp:{n:'s + p → σ',a:'s',b:'p',txt:'An s orbital meets the <b>end</b> of a p lobe along the axis (like H–F). Head-on overlap, so σ.'},
+  ppσ:{n:'p + p head-on → σ',a:'p',b:'p',txt:'Two p lobes pointing at each other overlap <b>end to end</b>, with the electron density concentrated <b>on the bond axis</b>: σ.'},
+  ppπ:{n:'p + p sideways → π',a:'pz',b:'pz',txt:'Two parallel p lobes overlap <b>side by side</b>. The density sits <b>above and below</b> the axis, with a nodal plane containing the nuclei: π. Weaker overlap than σ.'}};
+function psi(mode,which,x,y,z,cx,flip){const X=x-cx,r=Math.sqrt(X*X+y*y+z*z),e=Math.exp(-r);
+  const A=OV_MODES[mode][which==='A'?'a':'b'];
+  if(A==='s')return e;if(A==='pz')return z*e*(which==='B'&&flip?-1:1);
+  const sg=which==='A'?1:-1;return sg*X*e*(which==='B'&&flip?-1:1)}
+const _ovc={};
+function overlapS(mode,d,flip){const h=.32;let s=0;const xm=d/2+6;
+  for(let x=-xm+h/2;x<xm;x+=h)for(let y=-5+h/2;y<5;y+=h)for(let z=-5+h/2;z<5;z+=h)s+=psi(mode,'A',x,y,z,-d/2,flip)*psi(mode,'B',x,y,z,d/2,flip);
+  return s*h*h*h/PI}
+class OverlapDemo{
+  constructor(root){
+    this.root=root;root.classList.add('mv','od');this.mode='ppσ';this.d=6;this.flip=false;this.play=false;this.dir=-1;
+    const bar=el('<div class="mv-chips"></div>');root.appendChild(bar);this.bar=bar;
+    Object.keys(OV_MODES).forEach(k=>{const b=el(`<button class="grp" data-k="${k}">${OV_MODES[k].n}</button>`);b.onclick=()=>{this.mode=k;this.build()};bar.appendChild(b)});
+    const grid=el('<div class="mv-grid"></div>');root.appendChild(grid);const L=el('<div class="mv-l"></div>'),R=el('<div class="mv-r"></div>');grid.append(L,R);
+    this.vw=mkVW(L,380);this.v=new Viewer(this.vw.querySelector('canvas'),{yaw:20,pitch:22,frame:4.6,axes:false});L.insertBefore(viewTools(this.v,{axes:false}),this.vw);
+    const ctl=el(`<div class="tp-ctl"><button data-a="play" class="main">▶ Bring atoms together</button><label class="sl wide">Distance between nuclei <input type="range" min="0" max="100" value="75" class="scrub"></label><label class="tg2"><input type="checkbox"> flip phase of right orbital (anti-bonding)</label></div>`);L.appendChild(ctl);this.ctl=ctl;
+    ctl.querySelector('.main').onclick=()=>{this.play=!this.play;if(this.play&&this.d<=.6)this.dir=1;if(this.play&&this.d>=7.8)this.dir=-1;this.ui()};
+    ctl.querySelector('.scrub').oninput=e=>{this.d=e.target.value/100*8;this.play=false;this.build();this.ui()};
+    ctl.querySelector('input[type=checkbox]').onchange=e=>{this.flip=e.target.checked;this.build()};
+    this.curve=el('<canvas class="curve" width="440" height="190"></canvas>');R.appendChild(this.curve);
+    this.info=el('<div class="minfo"></div>');R.appendChild(this.info);
+    this.v.onFrame=dt=>{if(this.play){this.d+=this.dir*dt*1.5;if(this.d<=0.2){this.d=.2;this.dir=1}if(this.d>=8){this.d=8;this.dir=-1;this.play=false}this.ctl.querySelector('.scrub').value=this.d/8*100;this.build();this.ui()}};
+    this.build()}
+  ui(){this.ctl.querySelector('.main').textContent=this.play?'⏸ Pause':'▶ Bring atoms together'}
+  curveData(){const k=this.mode;if(!_ovc[k]){_ovc[k]=[];for(let i=0;i<=32;i++)_ovc[k].push(overlapS(k,i*.25,false))}return _ovc[k]}
+  build(){
+    const m=this.mode,d=this.d,I=[],M=OV_MODES[m];$$('.grp',this.bar).forEach(b=>b.classList.toggle('on',b.dataset.k===m));
+    const mk=(w,x)=>{const t=M[w==='A'?'a':'b'];const flipB=w==='B'&&this.flip,mesh=orbMesh(t==='s'?'s':t==='p'?'px':'pz'),sc=t==='s'?1.45:1.9;
+      let rot=null;if(t==='p'&&w==='B')rot=[-1,0,0,0,-1,0,0,0,1];if(t==='p'&&w==='B'&&flipB)rot=null;if(t==='pz'&&flipB)rot=[1,0,0,0,-1,0,0,0,-1];
+      I.push(meshInst(mesh,{pos:[x,0,0],s:sc,color:t==='s'?COL.s:(w==='A'?COL.px:COL.pz),alpha:.55,phase:t!=='s',rot}));I.push(atomInst([x,0,0],.1,'#ffffff'))};
+    mk('A',-d/2);mk('B',d/2);
+    const S=overlapS(m,d,this.flip),a=clamp(Math.abs(S)*1.1,0,.7);
+    if(S>0.03){if(m==='ppπ'){[1,-1].forEach(sg=>I.push(meshInst(ellipsoidMesh(Math.max(.3,d/2+.3),.4,.45),{pos:[0,0,sg*.85],color:COL.pi,alpha:a*.7,phase:false})))}
+      else I.push(meshInst(ellipsoidMesh(Math.max(.25,Math.min(1.1,1.7-d/4)),.5,.5),{pos:[0,0,0],color:'#fde68a',alpha:a,phase:false}))}
+    I.push(lineInst([-4.2,0,0],[4.2,0,0],{color:'#94a3b8',w:1,dash:[3,4],alpha:.5}));
+    I.push(textInst([0,0,-2.7],`d = ${d.toFixed(1)} (arbitrary units)`,{color:'#cbd5f5',size:12}));
+    this.v.setInstances(I);
+    const sg=this.flip?-S:S;
+    this.info.innerHTML=`<div class="mi-h"><b>${M.n}</b></div><p class="note">${M.txt}</p><table class="kv"><tr><th>Overlap S</th><td><b>${sg.toFixed(2)}</b> ${this.flip?'<span class="bad">(cancelling: anti-bonding)</span>':S>.03?'(in-phase: bonding)':'(little overlap)'}</td></tr></table>
+      <div class="bar"><i style="width:${clamp(Math.abs(sg),0,1)*100}%;background:${sg<0?'#f87171':'#fbbf24'}"></i></div>
+      <p class="small">S is a numerical overlap integral of simple 1s / 2p-like orbitals (e^−r radial part). More in-phase overlap → stronger bond. When atoms are too close, nuclear repulsion (not modelled here) takes over.</p>`;
+    // curve
+    const c=this.curve,g=c.getContext('2d'),dat=this.curveData();g.clearRect(0,0,440,190);
+    g.strokeStyle='#33406b';g.lineWidth=1;g.strokeRect(36,10,390,150);g.fillStyle='#9aa7c7';g.font='11px system-ui';g.fillText('overlap S',4,16);g.fillText('0',24,164);g.fillText('1',24,20);g.fillText('distance between nuclei →',250,182);
+    g.beginPath();dat.forEach((v,i)=>{const x=36+390*i/32,y=160-150*clamp(Math.abs(v)*(this.flip?1:1),0,1);i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle=m==='ppπ'?COL.pi:'#fbbf24';g.lineWidth=2.4;g.stroke();
+    const mx=36+390*d/8,my=160-150*clamp(Math.abs(S),0,1);g.fillStyle='#fff';g.beginPath();g.arc(mx,my,5,0,TAU);g.fill()}
+}
+</script><script>const sec=(id,t,body)=>{const s=el(`<section class="sec" id="${id}" style="max-width:1150px;margin:auto;padding:76px 16px 8px"><h2>${t}</h2>${body}<div class="w"></div></section>`);document.body.appendChild(s);$('.nav').appendChild(el(`<a href="#${id}" style="padding:4px 9px;white-space:nowrap">${t.split(':')[0]}</a>`));return $('.w',s)};
+const ul=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+new OrbitalLab(sec('basics','Orbitals: start here',ul(['An atom is a nucleus surrounded by electrons in energy levels (n = 1, 2, 3…).','An orbital is a region where an electron is likely to be found. It holds at most 2 electrons with opposite spins.','s is a sphere, p is a dumbbell (px, py, pz at right angles), d mostly has four lobes.','Filling order: 1s, 2s, 2p, 3s, 3p, 4s, 3d. Fill equal-energy orbitals singly first (Hund’s rule).','Carbon is 1s² 2s² 2p²: 4 valence electrons but only 2 unpaired, yet it forms 4 bonds.'])));
+sec('what','What is hybridization?',ul(['Mixing orbitals of <b>one atom</b> to make new, equal orbitals that point where the bonds go.','Orbitals in = orbitals out: s + 3p gives four sp³.','Hybrids form σ bonds or hold lone pairs. Unhybridized p orbitals can form π bonds.','It is a model that explains shapes, not a process you can watch happen.']));
+new TransformPanel(sec('types','Types: sp to sp³d²','<p>Pick a type, then play or step through the stages. sp: 180°. sp²: 120°. sp³: 109.5°. sp³d: 90° and 120°. sp³d²: 90°. The d-orbital types are a textbook simplification; modern calculations show d orbitals contribute very little.</p>'),{selectable:true});
+new MolView(sec('shapes','Molecules: 3D explorer','<p>Lone pairs take more room than bonding pairs, so they squeeze bond angles.</p>'),{mols:MOL_ALL,showGeo:true,modeButtons:true});
+new BondLab(sec('bonds','Bonds: σ and π','<p>Single = 1σ. Double = 1σ + 1π. Triple = 1σ + 2π.</p>'));
+new OverlapDemo(sec('overlap','Overlap: how bonds form','<p>Bring two orbitals together and watch the overlap change.</p>'));
+const c=sec('calc','Calculator: find the hybridization','<p>For the central atom: <label>σ-bonded atoms <input id="cs" type="number" min="1" max="6" value="4"></label> <label>lone pairs <input id="cl" type="number" min="0" max="4" value="0"></label></p><p id="co"></p>');
+const calc=()=>{const m=axeMol(+$('#cs').value,+$('#cl').value);$('#co').innerHTML=m?`Domains: <b>${m.sn}</b> → <b>${HY[m.hybK].html}</b>. Electron geometry: ${m.edg}. Molecular shape: <b>${m.geo}</b>.`:'That combination isn’t covered. Try 2 to 6 domains in total.'};
+$('#cs').oninput=$('#cl').oninput=calc;calc();
+const Q=[['Hybridization of C in CH₄?','sp³','sp²','sp'],['Bond angle for sp²?','120°','180°','109.5°'],['Shape of H₂O?','Bent','Linear','Tetrahedral'],['π bonds in C₂H₂?','2','1','3'],['Hybridization of C in CO₂?','sp','sp²','sp³'],['Shape of NH₃?','Trigonal pyramidal','Trigonal planar','T-shaped'],['Hybrids made from one s and two p?','3','2','4'],['Shape of XeF₄?','Square planar','Tetrahedral','Seesaw'],['Hybridization of B in BF₃?','sp²','sp³','sp'],['A double bond contains…','1σ + 1π','2σ','2π']];
+const q=sec('quiz','Practice: 10 questions','<p id="score">Score: 0</p>');let score=0;
+Q.forEach(([t,...o],i)=>{const d=el(`<div style="margin:14px 0"><p><b>${i+1}. ${t}</b></p></div>`);o.map((x,j)=>[x,j]).sort(()=>Math.random()-.5).forEach(([x,j])=>{const b=el(`<button class="grp">${x}</button>`);b.onclick=()=>{if(d.done)return;d.done=1;if(!j)score++;d.append(el(`<p>${j?'Not quite. Answer: '+o[0]:'Correct!'}</p>`));$('#score').textContent='Score: '+score};d.append(b)});q.append(d)});
+</script></body></html>
